@@ -1,15 +1,16 @@
-# Trauma anesthesia module for residents
+# Trauma Anesthesia Teaching Hub
 
 A reading list, question bank, lecture and two computer simulations on trauma anesthesia, for anesthesia residents.
 
+**Open the hub: https://jeffromd-cell.github.io/trauma-anesthesia/**
+
 | Part | File |
 |---|---|
-| Interactive quiz and reading list | `index.html` (open in any browser) |
-| Reading list | [`reading-list.md`](reading-list.md) |
-| All questions with answers | [`quiz-bank.md`](quiz-bank.md) |
-| Brain injury and chest stab simulation | [`simulations/brain-injury-chest-stab/`](simulations/brain-injury-chest-stab/) (open `index.html` in any browser) |
+| Home page | `index.html` |
+| Lecture | [`slides/`](slides/) (open `index.html` to present, or use the [PDF](slides/trauma-anesthesia-slides.pdf)) |
+| Questions and reading list | [`questions/`](questions/) (open `index.html` in any browser). The same content to read on GitHub: [`quiz-bank.md`](quiz-bank.md) and [`reading-list.md`](reading-list.md) |
 | Massive hemorrhage simulation | [`simulations/massive-hemorrhage/`](simulations/massive-hemorrhage/) (open `index.html` in any browser), with a [facilitator guide](simulations/massive-hemorrhage/facilitator-guide.md) for mannequin sessions |
-| Slides | [`slides/`](slides/) (open `index.html` to present, or use the [PDF](slides/trauma-anesthesia-slides.pdf)) |
+| Brain injury and chest stab simulation | [`simulations/brain-injury-chest-stab/`](simulations/brain-injury-chest-stab/) (open `index.html` in any browser) |
 
 ## How the parts fit together
 
@@ -19,15 +20,9 @@ The lecture is 33 slides, about 50 minutes, with speaker notes. Its case is a gu
 
 Each simulation runs from the trauma bay to the ICU. A live monitor, blood gases and other results respond to each choice, and a scored debrief gives the sources. Massive hemorrhage has 21 decisions and covers transfusion, calcium and TEG. Brain injury and chest stab has 28 and covers perfusion pressure, raised ICP and ventilation. The patients are fictional, and progress stays in the browser.
 
-## Publish it as a website
+## Website
 
-GitHub can serve the module as a web page once the repository is public.
-
-1. In **Settings > General > Danger Zone**, change the visibility to public.
-2. In **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`.
-3. GitHub shows the web address after about a minute. The quiz is the front page and links to the slides and both simulations.
-
-Anyone will be able to see the questions, the simulations and the answers. Use them for learning, not for graded exams.
+GitHub Pages serves the `main` branch, and the site rebuilds about a minute after each merge. Anyone can see the questions, the simulations and the answers. Use them for learning, not for graded exams.
 
 ## Change a question or article
 
