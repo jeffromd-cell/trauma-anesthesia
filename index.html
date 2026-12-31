@@ -1,135 +1,42 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Trauma anesthesia quiz</title>
-<meta name="claude:search" content="A question bank and reading list on trauma anesthesia for residents. Choose topics and difficulty, then answer multiple choice questions with explanations and source links, in study or test mode, and review scores by topic and missed questions. White page with deep green header, like a board review quiz.">
+<title>Trauma Anesthesia Teaching Hub</title>
+<meta name="description" content="Lecture, questions and computer simulations on trauma anesthesia for anesthesia residents.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;800&display=swap">
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:#1c2a22;color-scheme:light;font:17px/1.55 "Sofia Sans",Arial,sans-serif;overflow-x:clip}
-header{background:#195533;color:#fff}
+body{margin:0;background:#fff;color:#1c2a22;color-scheme:light;font:18px/1.5 "Sofia Sans",Arial,sans-serif;overflow-x:clip}
 .w{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
-header .w{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:center;justify-content:space-between;padding-block:14px}
-h1{font-size:clamp(24px,4vw,34px);line-height:1.05;margin:0;font-weight:800}
-nav{display:flex;gap:4px}
-nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:6px;font-weight:600;min-height:44px}
-nav a[aria-current=page]{background:#fff;color:#195533}
-main{padding-block:28px 64px}
-h2{color:#195533;font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:0 0 12px;font-weight:800}
-h3{color:#195533;font-size:21px;line-height:1.2;margin:32px 0 6px}
-p{max-width:70ch;margin:0 0 14px}
-a{color:#195533}
-button,select{font:inherit;font-size:16px;min-height:44px;border-radius:6px;cursor:pointer}
-button{border:2px solid #195533;background:#fff;color:#195533;font-weight:600;padding:8px 18px}
-button.go{background:#195533;color:#fff}
-button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid #2AA6B1;outline-offset:2px}
-fieldset{border:0;padding:0;margin:0 0 22px}
-legend{font-weight:800;padding:0;margin-bottom:8px;color:#195533;font-size:19px}
-.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 28px}
-.topics label{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #d7e6cf;min-height:46px;cursor:pointer}
-.topics label span{flex:1}.topics b{color:#3F7541}
-input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:#195533;flex:none}
-.row{display:flex;flex-wrap:wrap;gap:14px 36px}.row label{display:flex;gap:8px;align-items:center;min-height:44px}
-select{border:1px solid #7a9a86;background:#fff;color:inherit;padding:6px 10px}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
-.bar{height:8px;background:#dcebd3;border-radius:4px;overflow:hidden;margin:8px 0 24px}.bar i{display:block;height:100%;background:#78BF43}
-.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;font-size:16px;color:#3b5346}
-#stem{font-size:clamp(19px,2.4vw,23px);line-height:1.4;font-weight:600;max-width:62ch;margin-bottom:20px}
-.opt{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;font-weight:400;font-size:17px;border:1px solid #9db7a6;padding:12px 16px;margin-bottom:10px;color:#1c2a22}
-.opt b{color:#195533}.opt[aria-pressed=true]{border:2px solid #195533;background:#EFF6EA;padding:11px 15px}
-.opt:disabled{opacity:1}.opt.ok{background:#dff0d3;border:2px solid #3F7541;padding:11px 15px}.opt.no{background:#fbe9e7;border:2px solid #a8322a;padding:11px 15px}
-.opt em{font-style:normal;font-weight:600;font-size:15px}
-.why{background:#EFF6EA;padding:18px 20px;border-radius:6px;margin-top:18px}.why p:last-child,.why ul{margin:0}
-.src{font-size:15px;padding-left:20px}.src li{margin-top:4px}
-.score{font-size:clamp(48px,9vw,84px);font-weight:800;line-height:1;color:#195533;margin:0 0 6px}
-.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,240px) 62px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid #d7e6cf;font-size:16px}.res .bar{margin:0;height:12px}.res b{text-align:right}
-.art{padding:12px 0;border-bottom:1px solid #d7e6cf;max-width:86ch}.art p{margin:2px 0;max-width:none}
-.tag{font-size:14px;font-weight:600;color:#3F7541}.core{background:#195533;color:#fff;border-radius:4px;padding:1px 8px;font-size:14px;font-weight:600;margin-right:6px}
-.art a{margin-right:16px;display:inline-block;padding:4px 0}
-.jump{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.note{font-size:15px;color:#3b5346;border-top:1px solid #d7e6cf;padding-top:14px;margin-top:36px}
-[hidden]{display:none!important}
+header{background:#195533;color:#fff;}
+header .w{padding-block:clamp(28px,5vw,52px)}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.04;margin:0 0 12px;font-weight:800;text-wrap:balance;}
+header p{margin:0;font-size:20px;max-width:46ch}
+section{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px 48px;padding-block:36px;border-bottom:1px solid #d7e6cf}
+main section:last-child{border:0}
+h2{color:#195533;font-size:32px;line-height:1.1;margin:0;font-weight:800}
+h3{font-size:23px;line-height:1.2;margin:0 0 6px;font-weight:800}
+h3 a{color:#195533;text-underline-offset:4px;text-decoration-thickness:2px}
+h3 a:hover{color:#3F7541}
+p{margin:0 0 8px;max-width:62ch}
+.item+.item{margin-top:28px}
+.more a{color:#195533;display:inline-block;padding:8px 20px 8px 0}
+:focus-visible{outline:3px solid #2AA6B1;outline-offset:3px}
+footer{background:#EFF6EA;font-size:16px;color:#3b5346}footer .w{padding-block:24px}footer p{max-width:80ch}footer a{color:#195533}
+@media(max-width:720px){section{grid-template-columns:minmax(0,1fr);gap:16px;padding-block:28px}}
 </style></head><body>
-<header><div class="w"><h1>Trauma anesthesia</h1><nav aria-label="Sections"><a href="#quiz">Questions</a><a href="#reading">Reading list</a></nav></div></header>
+<header><div class="w"><h1>Trauma Anesthesia Teaching Hub</h1><p>For anesthesia residents</p></div></header>
 <main class="w">
-<section id="v-setup">
-<h2>Choose your questions</h2>
-<p id="lead"></p>
-<p>Also in this module: the <a href="slides/index.html">lecture slides</a>, the <a href="simulations/massive-hemorrhage/index.html">massive hemorrhage simulation</a> and the <a href="simulations/brain-injury-chest-stab/index.html">brain injury and chest stab simulation</a>.</p>
-<div id="resume" class="why" hidden style="margin:0 0 22px"><p>You have an unfinished set: <b id="rtext"></b>.</p><button class="go" id="b-resume">Continue it</button></div>
-<fieldset><legend>Topics</legend><div class="acts" style="margin:0 0 6px"><button id="b-all" type="button">Select all</button><button id="b-none" type="button">Clear all</button></div><div class="topics" id="topics"></div></fieldset>
-<div class="row">
-<fieldset><legend>How to work</legend><label><input type="radio" name="mode" id="m-study" checked> Study: see each answer right away</label><label><input type="radio" name="mode" id="m-test"> Test: see answers at the end</label></fieldset>
-<fieldset><legend>Difficulty</legend><label for="level"><select id="level"><option value="">All levels</option><option>basic</option><option>intermediate</option><option>advanced</option></select></label></fieldset>
-<fieldset><legend>Number of questions</legend><label for="count"><select id="count"><option>10</option><option selected>20</option><option>50</option><option value="999">All that match</option></select></label></fieldset></div>
-<div class="acts"><button class="go" id="b-start">Start</button><button id="b-oldmiss" hidden></button><span id="avail" role="status"></span></div>
-<p class="note">For education. Doses and thresholds come from the cited sources. Not medical advice and not an official UAB policy. Follow your institution's protocols and faculty direction for patient care.</p>
-</section>
-<section id="v-q" hidden>
-<div class="meta"><span id="pos"></span><span id="qtopic"></span></div><div class="bar"><i id="prog"></i></div>
-<p id="stem" tabindex="-1"></p><div id="opts"></div><div id="why" aria-live="polite"></div>
-<div class="acts"><button id="b-prev">Previous</button><button class="go" id="b-next">Next</button><button id="b-end">End and score</button></div>
-</section>
-<section id="v-r" hidden>
-<h2>Your result</h2><p class="score" id="score"></p><p id="scoretext"></p>
-<div class="acts" style="margin-bottom:26px"><button class="go" id="b-miss">Retry missed questions</button><button id="b-new">New set</button></div>
-<h3>By topic</h3><div id="bytopic"></div><h3 id="mh">Questions to review</h3><div id="missed"></div>
-</section>
-<section id="v-read" hidden>
-<h2>Reading list</h2><p id="rlead"></p>
-<div class="row"><label><input type="checkbox" id="coreonly"> Core articles only</label><label for="jump">Go to <select id="jump"></select></label></div>
-<div id="list"></div>
-<p class="note">Citations are from PubMed. Papers are linked, not hosted.</p>
-</section>
+<section aria-labelledby="lec"><h2 id="lec">Lecture</h2><div>
+<div class="item"><h3><a href="slides/index.html">Trauma anesthesia and damage control resuscitation</a></h3><p>33 slides with speaker notes, about 50 minutes. Shock recognition, coagulopathy, blood products, drugs, anesthetic management and team communication.</p><p class="more"><a href="slides/trauma-anesthesia-slides.pdf">Slides as a PDF</a></p></div>
+</div></section>
+<section aria-labelledby="que"><h2 id="que">Questions</h2><div>
+<div class="item"><h3><a href="questions/index.html">Trauma anesthesia quiz</a></h3><p>150 questions in 14 topics. Choose your topics, then see each answer right away or all of them at the end. Every answer links to its source.</p><p class="more"><a href="questions/index.html#reading">Reading list, 110 articles</a></p></div>
+</div></section>
+<section aria-labelledby="sim"><h2 id="sim">Simulations</h2><div>
+<div class="item"><h3><a href="simulations/massive-hemorrhage/index.html">Massive hemorrhage</a></h3><p>A 41-year-old motorcyclist with a pelvic fracture and a positive FAST. 21 decisions on transfusion, induction, calcium, TEG and damage control.</p></div>
+<div class="item"><h3><a href="simulations/brain-injury-chest-stab/index.html">Brain injury and chest stab</a></h3><p>A 70-year-old man with a severe brain injury and a stab wound to the chest. 28 decisions on the chest, the ventilator, perfusion pressure and raised ICP.</p></div>
+</div></section>
 </main>
-<script src="data/data.js"></script>
-<script>{
-const {sections:S,questions:Q}=window.MODULE_DATA,$=i=>document.getElementById(i),
-E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
-T=Object.fromEntries(S.map(s=>[s.key,s.title])),A=Object.fromEntries(S.flatMap(s=>s.articles).map(a=>[a.pmid,a])),QI=Object.fromEntries(Q.map(q=>[q.id,q])),
-KEY='trauma-quiz-v1',load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}};
-let mem=load(),run=null;
-const save=()=>{mem.run=run;try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
-const show=v=>{for(const x of['setup','q','r','read'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav a').forEach(a=>{const on=(a.hash==='#reading')===(v==='read');on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})};
-$('lead').textContent=`${Q.length} questions in ${S.length} topics. Each answer has an explanation and links to its sources.`;
-$('topics').innerHTML=S.map(s=>`<label for="t-${s.key}"><input type="checkbox" id="t-${s.key}" value="${s.key}" checked><span>${E(s.title)}</span><b>${Q.filter(q=>q.topic===s.key).length}</b></label>`).join('');
-const picks=()=>{const t=new Set([...document.querySelectorAll('#topics input:checked')].map(x=>x.value)),l=$('level').value;return Q.filter(q=>t.has(q.topic)&&(!l||q.level===l))};
-const avail=()=>{const n=picks().length;$('avail').textContent=n?`${n} question${n>1?'s':''} match`:'Choose at least one topic';$('b-start').disabled=!n};
-const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const begin=(ids,test)=>{run={ids,test,i:0,a:{},done:false};save();show('q');draw()};
-const setup=()=>{const m=(mem.missed||[]).filter(i=>QI[i]),o=run&&!run.done&&Object.keys(run.a).length;$('resume').hidden=!o;if(o)$('rtext').textContent=`${Object.keys(run.a).length} of ${run.ids.length} answered`;$('b-oldmiss').hidden=!m.length;$('b-oldmiss').textContent=`Review ${m.length} missed before`;avail();show('setup')};
-const src=q=>`<ul class="src">${q.references.map(p=>{const a=A[p];return `<li>${E(a.authors)}. ${E(a.title)}. <i>${E(a.journal)}</i> ${a.year}. <a href="https://doi.org/${E(a.doi)}">DOI</a></li>`}).join('')}${(q.other_sources||[]).map(x=>`<li>${x.url?`<a href="${E(x.url)}">${E(x.title)}</a>`:E(x.title)}</li>`).join('')}</ul>`;
-const why=q=>`<div class="why"><p><b>${q.answer}. ${E(q.options['ABCD'.indexOf(q.answer)])}</b></p><p>${E(q.explanation)}</p>${src(q)}</div>`;
-function draw(){const q=QI[run.ids[run.i]],c=run.a[q.id],open=c&&!run.test;
-$('pos').textContent=`Question ${run.i+1} of ${run.ids.length}`;$('qtopic').textContent=`${T[q.topic]}, ${q.level}`;
-$('prog').style.width=Object.keys(run.a).length/run.ids.length*100+'%';$('stem').textContent=q.stem;
-$('opts').innerHTML=q.options.map((o,i)=>{const L='ABCD'[i],ok=open&&L===q.answer,no=open&&L===c&&!ok;return `<button class="opt${ok?' ok':no?' no':''}" id="o-${L}" data-l="${L}" aria-pressed="${c===L}" ${open?'disabled':''}><b>${L}</b><span>${E(o)}</span><em>${ok?'Correct':no?'Your answer':''}</em></button>`}).join('');
-$('why').innerHTML=open?why(q):'';$('b-prev').disabled=!run.i;$('b-next').textContent=run.i===run.ids.length-1?'Finish':run.test||c?'Next':'Skip'}
-const pick=L=>{const q=QI[run.ids[run.i]];if(run.a[q.id]&&!run.test)return;run.a[q.id]=L;save();draw();if(run.test)$('o-'+L).focus();else $('b-next').focus({preventScroll:true})};
-const go=d=>{if(d>0&&run.i===run.ids.length-1)return finish();run.i=Math.max(0,run.i+d);save();draw();$('stem').focus();scrollTo(0,0)};
-function finish(){run.done=true;const r=run.ids.map(i=>QI[i]),an=r.filter(q=>run.a[q.id]),ok=an.filter(q=>run.a[q.id]===q.answer),bad=r.filter(q=>run.a[q.id]!==q.answer);
-const m=new Set(mem.missed||[]);an.forEach(q=>run.a[q.id]===q.answer?m.delete(q.id):m.add(q.id));mem.missed=[...m];save();
-$('score').textContent=an.length?Math.round(ok.length/an.length*100)+'%':'No answers';$('scoretext').textContent=`${ok.length} correct of ${an.length} answered${an.length<r.length?`, ${r.length-an.length} left blank`:''}.`;
-$('bytopic').innerHTML=S.map(s=>{const t=an.filter(q=>q.topic===s.key),k=t.filter(q=>run.a[q.id]===q.answer).length;return t.length?`<div class="res"><span>${E(s.title)}</span><div class="bar"><i style="width:${k/t.length*100}%"></i></div><b>${k} of ${t.length}</b></div>`:''}).join('');
-$('b-miss').hidden=$('mh').hidden=!bad.length;$('missed').innerHTML=bad.map(q=>`<div class="art"><p><b>${E(q.stem)}</b></p><p>${run.a[q.id]?`You chose ${run.a[q.id]}. ${E(q.options['ABCD'.indexOf(run.a[q.id])])}`:'Left blank'}</p>${why(q)}</div>`).join('');
-$('b-miss').onclick=()=>begin(mix(bad.map(q=>q.id)),false);show('r');scrollTo(0,0)}
-$('rlead').textContent=`${Object.keys(A).length} articles, mostly reviews and society guidelines from 2016 to 2026. Start with the ${Object.values(A).filter(a=>a.core).length} marked Core.`;
-$('jump').innerHTML='<option value="">a section</option>'+S.map(s=>`<option value="${s.key}">${E(s.title)}</option>`).join('');
-const list=()=>{const c=$('coreonly').checked;$('list').innerHTML=S.map(s=>`<h3 id="r-${s.key}">${E(s.title)}</h3>`+s.articles.filter(a=>!c||a.core).map(a=>`<div class="art"><p>${a.core?'<span class="core">Core</span>':''}<span class="tag">${E(a.type)}, ${a.year}</span></p><p><b>${E(a.title)}</b></p><p>${E(a.authors)}. <i>${E(a.journal)}</i> ${a.year}; ${E(a.citation)}.</p><p>${E(a.note)}</p><p><a href="https://doi.org/${E(a.doi)}">DOI</a><a href="https://pubmed.ncbi.nlm.nih.gov/${a.pmid}/">PubMed</a>${a.pmc?`<a href="https://pmc.ncbi.nlm.nih.gov/articles/${E(a.pmc)}/">Free full text</a>`:''}${a.correction_pmid?`<a href="https://pubmed.ncbi.nlm.nih.gov/${a.correction_pmid}/">Correction</a>`:''}</p></div>`).join('')+(c?'':s.links.map(x=>`<div class="art"><p><span class="tag">Also read, ${x.year}</span></p><p><b>${x.url?`<a href="${E(x.url)}">${E(x.title)}</a>`:E(x.title)}</b></p><p>${E(x.note)}</p></div>`).join(''))).join('')};
-list();
-$('coreonly').onchange=list;$('jump').onchange=e=>{if(e.target.value)$('r-'+e.target.value).scrollIntoView();e.target.value=''};
-document.querySelectorAll('#topics input,#level').forEach(x=>x.onchange=avail);
-$('b-all').onclick=$('b-none').onclick=e=>{document.querySelectorAll('#topics input').forEach(x=>x.checked=e.target.id==='b-all');avail()};
-$('b-start').onclick=()=>begin(mix(picks()).slice(0,+$('count').value).map(q=>q.id),$('m-test').checked);
-$('b-oldmiss').onclick=()=>begin(mix(mem.missed.filter(i=>QI[i])),false);
-$('b-resume').onclick=()=>{show('q');draw()};$('b-new').onclick=()=>{run=null;save();setup()};
-$('opts').onclick=e=>{const b=e.target.closest('.opt');if(b)pick(b.dataset.l)};
-$('b-prev').onclick=()=>go(-1);$('b-next').onclick=()=>go(1);$('b-end').onclick=finish;
-addEventListener('keydown',e=>{if($('v-q').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toUpperCase(),n='1234'.indexOf(k);if('ABCD'.includes(k)&&k.length===1)pick(k);else if(n>=0)pick('ABCD'[n]);else if(k==='ARROWRIGHT')go(1);else if(k==='ARROWLEFT'&&run.i)go(-1)});
-const route=()=>{if(location.hash==='#reading'){show('read');scrollTo(0,0)}else setup()};
-if(mem.run&&mem.run.ids&&mem.run.ids.every(i=>QI[i])&&!mem.run.done)run=mem.run;
-addEventListener('hashchange',route);
-const st=d=>{if(d&&d.v==='q'&&d.run){run=d.run;show('q');draw()}else route()};
-const h=self.claude?.hot;h?.snapshot?.(()=>({v:$('v-q').hidden?'':'q',run}));h?.ready?h.ready(st):st(h?.data);
-}</script></body></html>
+<footer><div class="w"><p>For education only. Not medical advice, not a clinical protocol, and not an official publication of UAB or UAB Medicine. Follow your institution's protocols. All patients are fictional.</p><p>Jeff Simmons, MD. Shared under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. <a href="https://github.com/jeffromd-cell/trauma-anesthesia">Sources and files on GitHub</a></p></div></footer>
+</body></html>
