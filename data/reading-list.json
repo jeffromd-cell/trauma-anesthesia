@@ -1250,6 +1250,34 @@
     "core": false,
     "note": "Western Trauma Association resuscitative thoracotomy algorithm.",
     "correction_pmid": null
+   },
+   {
+    "pmid": "25563887",
+    "authors": "Roberts DJ, Leigh-Smith S, Faris PD, et al",
+    "title": "Clinical Presentation of Patients With Tension Pneumothorax: A Systematic Review",
+    "journal": "Ann Surg",
+    "year": 2015,
+    "citation": "261(6):1068-78",
+    "doi": "10.1097/SLA.0000000000001073",
+    "pmc": null,
+    "type": "Systematic review",
+    "core": false,
+    "note": "How tension pneumothorax looks on a ventilator compared with spontaneous breathing.",
+    "correction_pmid": null
+   },
+   {
+    "pmid": "26724173",
+    "authors": "Laan DV, Vu TD, Thiels CA, et al",
+    "title": "Chest wall thickness and decompression failure: A systematic review and meta-analysis comparing anatomic locations in needle thoracostomy",
+    "journal": "Injury",
+    "year": 2016,
+    "citation": "47(4):797-804",
+    "doi": "10.1016/j.injury.2015.11.045",
+    "pmc": "PMC4976926",
+    "type": "Meta-analysis",
+    "core": false,
+    "note": "Needle failure rates at three chest wall sites.",
+    "correction_pmid": null
    }
   ],
   "links": []
@@ -1660,6 +1688,62 @@
     "type": "Review",
     "core": false,
     "note": "The trauma anesthesiologist as a leader in mass casualty events.",
+    "correction_pmid": null
+   },
+   {
+    "pmid": "28780315",
+    "authors": "El-Shafy IA, Delgado J, Akerman M, et al",
+    "title": "Closed-Loop Communication Improves Task Completion in Pediatric Trauma Resuscitation",
+    "journal": "J Surg Educ",
+    "year": 2018,
+    "citation": "75(1):58-64",
+    "doi": "10.1016/j.jsurg.2017.06.025",
+    "pmc": null,
+    "type": "Observational study",
+    "core": false,
+    "note": "Video review of 387 verbal orders in pediatric trauma activations.",
+    "correction_pmid": null
+   },
+   {
+    "pmid": "36729479",
+    "authors": "Gjøvikli K, Valeberg BT",
+    "title": "Closed-Loop Communication in Interprofessional Emergency Teams: A Cross-Sectional Observation Study on the Use of Closed-Loop Communication Among Anesthesia Personnel",
+    "journal": "J Patient Saf",
+    "year": 2023,
+    "citation": "19(2):93-98",
+    "doi": "10.1097/PTS.0000000000001098",
+    "pmc": null,
+    "type": "Observational study",
+    "core": false,
+    "note": "How often anesthesia staff closed the loop in 60 real emergency teams.",
+    "correction_pmid": null
+   },
+   {
+    "pmid": "30499797",
+    "authors": "Lane-Fall MB, Pascual JL, Peifer HG, et al",
+    "title": "A Partially Structured Postoperative Handoff Protocol Improves Communication in 2 Mixed Surgical Intensive Care Units: Findings From the Handoffs and Transitions in Critical Care (HATRICC) Prospective Cohort Study",
+    "journal": "Ann Surg",
+    "year": 2020,
+    "citation": "271(3):484-493",
+    "doi": "10.1097/SLA.0000000000003137",
+    "pmc": null,
+    "type": "Cohort study",
+    "core": false,
+    "note": "A bedside OR to ICU handoff template, with information omissions counted before and after.",
+    "correction_pmid": null
+   },
+   {
+    "pmid": "30686309",
+    "authors": "Pattni N, Arzola C, Malavade A, et al",
+    "title": "Challenging authority and speaking up in the operating room environment: a narrative synthesis",
+    "journal": "Br J Anaesth",
+    "year": 2019,
+    "citation": "122(2):233-244",
+    "doi": "10.1016/j.bja.2018.10.056",
+    "pmc": null,
+    "type": "Systematic review",
+    "core": false,
+    "note": "What stops people from speaking up in the OR, and what helps.",
     "correction_pmid": null
    }
   ],

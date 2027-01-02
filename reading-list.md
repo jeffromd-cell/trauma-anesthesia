@@ -1,6 +1,6 @@
 # Trauma anesthesia reading list
 
-110 articles in 14 sections: mostly reviews and society guidelines from 2016 to 2026, plus the randomized trials that changed or tested practice.
+116 articles in 14 sections: mostly reviews and society guidelines from 2016 to 2026, plus the randomized trials that changed or tested practice.
 
 **★ marks the 36 core articles.** Read those first. Use the rest for depth, teaching or a specific case.
 
@@ -16,12 +16,12 @@ Citations come from PubMed. Full papers are linked, not included, because most a
 - [Hemostatic drugs, calcium, vasopressors and anticoagulant reversal](#hemostatic-drugs-calcium-vasopressors-and-anticoagulant-reversal) (11)
 - [Traumatic brain injury](#traumatic-brain-injury) (12)
 - [Spinal cord injury](#spinal-cord-injury) (4)
-- [Chest and pelvic trauma, REBOA and traumatic arrest](#chest-and-pelvic-trauma-reboa-and-traumatic-arrest) (12)
+- [Chest and pelvic trauma, REBOA and traumatic arrest](#chest-and-pelvic-trauma-reboa-and-traumatic-arrest) (14)
 - [Pain management and regional anesthesia](#pain-management-and-regional-anesthesia) (4)
 - [Older adults](#older-adults) (6)
 - [Pregnancy](#pregnancy) (7)
 - [Children and burns](#children-and-burns) (5)
-- [Teamwork and crisis management](#teamwork-and-crisis-management) (4)
+- [Teamwork and crisis management](#teamwork-and-crisis-management) (8)
 
 ## Overview and initial management
 
@@ -313,6 +313,12 @@ How to read the tracing and what evidence supports acting on it.
 - **Guideline.** Tesoriero R, Coimbra R, Biffl WL, et al. Adult emergency resuscitative thoracotomy: A Western Trauma Association clinical decisions algorithm. *J Trauma Acute Care Surg* 2024;97(6):961-968.  
   Western Trauma Association resuscitative thoracotomy algorithm.  
   [DOI](https://doi.org/10.1097/TA.0000000000004462) · [PubMed](https://pubmed.ncbi.nlm.nih.gov/39451159/)
+- **Systematic review.** Roberts DJ, Leigh-Smith S, Faris PD, et al. Clinical Presentation of Patients With Tension Pneumothorax: A Systematic Review. *Ann Surg* 2015;261(6):1068-78.  
+  How tension pneumothorax looks on a ventilator compared with spontaneous breathing.  
+  [DOI](https://doi.org/10.1097/SLA.0000000000001073) · [PubMed](https://pubmed.ncbi.nlm.nih.gov/25563887/)
+- **Meta-analysis.** Laan DV, Vu TD, Thiels CA, et al. Chest wall thickness and decompression failure: A systematic review and meta-analysis comparing anatomic locations in needle thoracostomy. *Injury* 2016;47(4):797-804.  
+  Needle failure rates at three chest wall sites.  
+  [DOI](https://doi.org/10.1016/j.injury.2015.11.045) · [PubMed](https://pubmed.ncbi.nlm.nih.gov/26724173/) · [Free full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC4976926/)
 
 ## Pain management and regional anesthesia
 
@@ -408,5 +414,17 @@ How to read the tracing and what evidence supports acting on it.
 - **Review.** Weeks M, Hayanga HK. Leading during crisis: the trauma anesthesiologist as hospital leader, systems integrator, and disaster preparedness expert. *Curr Opin Anaesthesiol* 2026; published online ahead of print.  
   The trauma anesthesiologist as a leader in mass casualty events.  
   [DOI](https://doi.org/10.1097/ACO.0000000000001737) · [PubMed](https://pubmed.ncbi.nlm.nih.gov/43162090/)
+- **Observational study.** El-Shafy IA, Delgado J, Akerman M, et al. Closed-Loop Communication Improves Task Completion in Pediatric Trauma Resuscitation. *J Surg Educ* 2018;75(1):58-64.  
+  Video review of 387 verbal orders in pediatric trauma activations.  
+  [DOI](https://doi.org/10.1016/j.jsurg.2017.06.025) · [PubMed](https://pubmed.ncbi.nlm.nih.gov/28780315/)
+- **Observational study.** Gjøvikli K, Valeberg BT. Closed-Loop Communication in Interprofessional Emergency Teams: A Cross-Sectional Observation Study on the Use of Closed-Loop Communication Among Anesthesia Personnel. *J Patient Saf* 2023;19(2):93-98.  
+  How often anesthesia staff closed the loop in 60 real emergency teams.  
+  [DOI](https://doi.org/10.1097/PTS.0000000000001098) · [PubMed](https://pubmed.ncbi.nlm.nih.gov/36729479/)
+- **Cohort study.** Lane-Fall MB, Pascual JL, Peifer HG, et al. A Partially Structured Postoperative Handoff Protocol Improves Communication in 2 Mixed Surgical Intensive Care Units: Findings From the Handoffs and Transitions in Critical Care (HATRICC) Prospective Cohort Study. *Ann Surg* 2020;271(3):484-493.  
+  A bedside OR to ICU handoff template, with information omissions counted before and after.  
+  [DOI](https://doi.org/10.1097/SLA.0000000000003137) · [PubMed](https://pubmed.ncbi.nlm.nih.gov/30499797/)
+- **Systematic review.** Pattni N, Arzola C, Malavade A, et al. Challenging authority and speaking up in the operating room environment: a narrative synthesis. *Br J Anaesth* 2019;122(2):233-244.  
+  What stops people from speaking up in the OR, and what helps.  
+  [DOI](https://doi.org/10.1016/j.bja.2018.10.056) · [PubMed](https://pubmed.ncbi.nlm.nih.gov/30686309/)
 - **Also read.** Crisis in Remote Areas Is Not a Remote Problem. Simmons and Shapiro. ASA Monitor 2016;80(5):18-20.  
   Crisis management principles for anesthesia teams.

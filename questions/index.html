@@ -36,6 +36,7 @@ select{border:1px solid #7a9a86;background:#fff;color:inherit;padding:6px 10px}
 .bar{height:8px;background:#dcebd3;border-radius:4px;overflow:hidden;margin:8px 0 24px}.bar i{display:block;height:100%;background:#78BF43}
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;font-size:16px;color:#3b5346}
 #stem{font-size:clamp(19px,2.4vw,23px);line-height:1.4;font-weight:600;max-width:62ch;margin-bottom:20px}
+.fig{margin:0 0 20px;max-width:520px}.fig img{display:block;width:100%;height:auto;border:1px solid #d7e6cf;border-radius:6px}
 .opt{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;font-weight:400;font-size:17px;border:1px solid #9db7a6;padding:12px 16px;margin-bottom:10px;color:#1c2a22}
 .opt b{color:#195533}.opt[aria-pressed=true]{border:2px solid #195533;background:#EFF6EA;padding:11px 15px}
 .opt:disabled{opacity:1}.opt.ok{background:#dff0d3;border:2px solid #3F7541;padding:11px 15px}.opt.no{background:#fbe9e7;border:2px solid #a8322a;padding:11px 15px}
@@ -49,9 +50,10 @@ select{border:1px solid #7a9a86;background:#fff;color:inherit;padding:6px 10px}
 .art a{margin-right:16px;display:inline-block;padding:4px 0}
 .jump{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .note{font-size:15px;color:#3b5346;border-top:1px solid #d7e6cf;padding-top:14px;margin-top:36px}
+@media(max-width:600px){.res{grid-template-columns:1fr auto}.res .bar{grid-column:1/-1;grid-row:2}}
 [hidden]{display:none!important}
 </style></head><body>
-<header><div class="w"><h1>Trauma anesthesia questions</h1><nav aria-label="Sections"><a href="../index.html">Teaching Hub</a><a href="#quiz">Questions</a><a href="#reading">Reading list</a></nav></div></header>
+<header><div class="w"><h1>Trauma anesthesia questions</h1><nav aria-label="Sections"><a href="../index.html">Teaching Hub</a><a href="#quiz">Questions</a><a href="#test">Before and after test</a><a href="#reading">Reading list</a></nav></div></header>
 <main class="w">
 <section id="v-setup">
 <h2>Choose your questions</h2>
@@ -67,13 +69,21 @@ select{border:1px solid #7a9a86;background:#fff;color:inherit;padding:6px 10px}
 </section>
 <section id="v-q" hidden>
 <div class="meta"><span id="pos"></span><span id="qtopic"></span></div><div class="bar"><i id="prog"></i></div>
-<p id="stem" tabindex="-1"></p><div id="opts"></div><div id="why" aria-live="polite"></div>
+<p id="stem" tabindex="-1"></p><figure class="fig" id="fig" hidden></figure><div id="opts"></div><div id="why" aria-live="polite"></div>
 <div class="acts"><button id="b-prev">Previous</button><button class="go" id="b-next">Next</button><button id="b-end">End and score</button></div>
 </section>
 <section id="v-r" hidden>
-<h2>Your result</h2><p class="score" id="score"></p><p id="scoretext"></p>
-<div class="acts" style="margin-bottom:26px"><button class="go" id="b-miss">Retry missed questions</button><button id="b-new">New set</button></div>
+<h2 id="rh">Your result</h2><p class="score" id="score"></p><p id="scoretext"></p>
+<div class="acts" style="margin-bottom:26px"><button class="go" id="b-miss">Retry missed questions</button><button id="b-new">New set</button><button id="b-copy">Copy result</button><span id="copied" role="status"></span></div>
 <h3>By topic</h3><div id="bytopic"></div><h3 id="mh">Questions to review</h3><div id="missed"></div>
+</section>
+<section id="v-test" hidden>
+<h2>Before and after test</h2>
+<p>The same 20 questions, once before you start and once after you finish the lectures, questions and simulations. Each takes about 20 minutes. A blank counts as wrong.</p>
+<p>The first test shows your score by topic and keeps the answers back, so the second one is a fair comparison. The second test shows every answer and how your score changed.</p>
+<div id="tres"></div>
+<div class="acts"><button id="b-before"></button><button id="b-after"></button></div>
+<p class="note">Both scores stay in this browser. Use the same device for both tests, or copy your first result and keep it. The questions also appear in the question bank, so this is for learning and not for grading.</p>
 </section>
 <section id="v-read" hidden>
 <h2>Reading list</h2><p id="rlead"></p>
@@ -87,31 +97,42 @@ select{border:1px solid #7a9a86;background:#fff;color:inherit;padding:6px 10px}
 const {sections:S,questions:Q}=window.MODULE_DATA,$=i=>document.getElementById(i),
 E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
 T=Object.fromEntries(S.map(s=>[s.key,s.title])),A=Object.fromEntries(S.flatMap(s=>s.articles).map(a=>[a.pmid,a])),QI=Object.fromEntries(Q.map(q=>[q.id,q])),
-KEY='trauma-quiz-v1',load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}};
+TEST='INI-01 INI-03 AIR-01 AIR-04 AIR-15 HEM-01 HEM-03 HEM-05 COA-01 COA-12 VIS-02 VIS-04 MED-01 MED-05 TBI-03 TBI-05 TBI-06 THO-06 TEA-07 TEA-09'.split(' '),KEY='trauma-quiz-v1',load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}};
 let mem=load(),run=null;
 const save=()=>{mem.run=run;try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
-const show=v=>{for(const x of['setup','q','r','read'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav a[href^="#"]').forEach(a=>{const on=(a.hash==='#reading')===(v==='read');on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})};
+const show=v=>{for(const x of['setup','q','r','test','read'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav a[href^="#"]').forEach(a=>{const on=a.hash===(v==='read'?'#reading':v==='test'||(run&&run.kind&&(v==='q'||v==='r'))?'#test':'#quiz');on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})};
 $('lead').textContent=`${Q.length} questions in ${S.length} topics. Each answer has an explanation and links to its sources.`;
 $('topics').innerHTML=S.map(s=>`<label for="t-${s.key}"><input type="checkbox" id="t-${s.key}" value="${s.key}" checked><span>${E(s.title)}</span><b>${Q.filter(q=>q.topic===s.key).length}</b></label>`).join('');
 const picks=()=>{const t=new Set([...document.querySelectorAll('#topics input:checked')].map(x=>x.value)),l=$('level').value;return Q.filter(q=>t.has(q.topic)&&(!l||q.level===l))};
 const avail=()=>{const n=picks().length;$('avail').textContent=n?`${n} question${n>1?'s':''} match`:'Choose at least one topic';$('b-start').disabled=!n};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const begin=(ids,test)=>{run={ids,test,i:0,a:{},done:false};save();show('q');draw()};
+const begin=(ids,test,kind)=>{run={ids,test,kind,i:0,a:{},done:false};save();show('q');draw();scrollTo(0,0)};
+const tests=()=>{const t=mem.tests||{},l=k=>t[k]?`${t[k].ok} of ${t[k].n} on ${new Date(t[k].at).toLocaleDateString()}`:'not taken yet';
+$('tres').innerHTML=`<p><b>Before:</b> ${l('before')}<br><b>After:</b> ${l('after')}</p>`;
+for(const k of['before','after']){const open=run&&!run.done&&run.kind===k;$('b-'+k).textContent=open?`Continue the test ${k}`:t[k]?`Retake the test ${k}`:`Take the test ${k} the course`;$('b-'+k).className=(k==='before')===!t.before?'go':'';$('b-'+k).onclick=()=>open?(show('q'),draw()):begin(TEST,true,k)}
+show('test');scrollTo(0,0)};
 const setup=()=>{const m=(mem.missed||[]).filter(i=>QI[i]),o=run&&!run.done&&Object.keys(run.a).length;$('resume').hidden=!o;if(o)$('rtext').textContent=`${Object.keys(run.a).length} of ${run.ids.length} answered`;$('b-oldmiss').hidden=!m.length;$('b-oldmiss').textContent=`Review ${m.length} missed before`;avail();show('setup')};
 const src=q=>`<ul class="src">${q.references.map(p=>{const a=A[p];return `<li>${E(a.authors)}. ${E(a.title)}. <i>${E(a.journal)}</i> ${a.year}. <a href="https://doi.org/${E(a.doi)}">DOI</a></li>`}).join('')}${(q.other_sources||[]).map(x=>`<li>${x.url?`<a href="${E(x.url)}">${E(x.title)}</a>`:E(x.title)}</li>`).join('')}</ul>`;
+const fig=q=>`<img src="../${E(q.figure.src)}" alt="${E(q.figure.alt)}">`;
 const why=q=>`<div class="why"><p><b>${q.answer}. ${E(q.options['ABCD'.indexOf(q.answer)])}</b></p><p>${E(q.explanation)}</p>${src(q)}</div>`;
 function draw(){const q=QI[run.ids[run.i]],c=run.a[q.id],open=c&&!run.test;
-$('pos').textContent=`Question ${run.i+1} of ${run.ids.length}`;$('qtopic').textContent=`${T[q.topic]}, ${q.level}`;
-$('prog').style.width=Object.keys(run.a).length/run.ids.length*100+'%';$('stem').textContent=q.stem;
+$('pos').textContent=`${run.kind?`Test ${run.kind} the course, q`:'Q'}uestion ${run.i+1} of ${run.ids.length}`;$('qtopic').textContent=`${T[q.topic]}, ${q.level}`;
+$('prog').style.width=Object.keys(run.a).length/run.ids.length*100+'%';$('stem').textContent=q.stem;$('fig').hidden=!q.figure;$('fig').innerHTML=q.figure?fig(q):'';
 $('opts').innerHTML=q.options.map((o,i)=>{const L='ABCD'[i],ok=open&&L===q.answer,no=open&&L===c&&!ok;return `<button class="opt${ok?' ok':no?' no':''}" id="o-${L}" data-l="${L}" aria-pressed="${c===L}" ${open?'disabled':''}><b>${L}</b><span>${E(o)}</span><em>${ok?'Correct':no?'Your answer':''}</em></button>`}).join('');
 $('why').innerHTML=open?why(q):'';$('b-prev').disabled=!run.i;$('b-next').textContent=run.i===run.ids.length-1?'Finish':run.test||c?'Next':'Skip'}
 const pick=L=>{const q=QI[run.ids[run.i]];if(run.a[q.id]&&!run.test)return;run.a[q.id]=L;save();draw();if(run.test)$('o-'+L).focus();else $('b-next').focus({preventScroll:true})};
 const go=d=>{if(d>0&&run.i===run.ids.length-1)return finish();run.i=Math.max(0,run.i+d);save();draw();$('stem').focus();scrollTo(0,0)};
 function finish(){run.done=true;const r=run.ids.map(i=>QI[i]),an=r.filter(q=>run.a[q.id]),ok=an.filter(q=>run.a[q.id]===q.answer),bad=r.filter(q=>run.a[q.id]!==q.answer);
-const m=new Set(mem.missed||[]);an.forEach(q=>run.a[q.id]===q.answer?m.delete(q.id):m.add(q.id));mem.missed=[...m];save();
-$('score').textContent=an.length?Math.round(ok.length/an.length*100)+'%':'No answers';$('scoretext').textContent=`${ok.length} correct of ${an.length} answered${an.length<r.length?`, ${r.length-an.length} left blank`:''}.`;
-$('bytopic').innerHTML=S.map(s=>{const t=an.filter(q=>q.topic===s.key),k=t.filter(q=>run.a[q.id]===q.answer).length;return t.length?`<div class="res"><span>${E(s.title)}</span><div class="bar"><i style="width:${k/t.length*100}%"></i></div><b>${k} of ${t.length}</b></div>`:''}).join('');
-$('b-miss').hidden=$('mh').hidden=!bad.length;$('missed').innerHTML=bad.map(q=>`<div class="art"><p><b>${E(q.stem)}</b></p><p>${run.a[q.id]?`You chose ${run.a[q.id]}. ${E(q.options['ABCD'.indexOf(run.a[q.id])])}`:'Left blank'}</p>${why(q)}</div>`).join('');
+const kind=run.kind,pool=kind?r:an,by=S.map(s=>{const x=pool.filter(q=>q.topic===s.key);return x.length?[s.key,x.filter(q=>run.a[q.id]===q.answer).length,x.length]:0}).filter(Boolean);
+if(kind){mem.tests={...mem.tests,[kind]:{ok:ok.length,n:r.length,by,at:Date.now()}}}
+if(kind!=='before'){const m=new Set(mem.missed||[]);an.forEach(q=>run.a[q.id]===q.answer?m.delete(q.id):m.add(q.id));mem.missed=[...m]}save();
+const pre=kind==='after'&&mem.tests.before,pct=pool.length?Math.round(ok.length/pool.length*100)+'%':'No answers',blank=r.length-an.length;
+$('rh').textContent=kind?`Test ${kind} the course`:'Your result';$('score').textContent=pct;
+$('scoretext').textContent=`${ok.length} correct of ${pool.length}${kind?'':' answered'}${blank?`, ${blank} left blank`:''}.`+(pre?` Before the course you had ${pre.ok} of ${pre.n}.`:'')+(kind==='before'?' The answers stay hidden until the test after the course.':'');
+$('bytopic').innerHTML=by.map(([k,c,n])=>{const o=pre&&(pre.by.find(x=>x[0]===k)||[])[1];return `<div class="res"><span>${E(T[k])}${pre?` (before: ${o} of ${n})`:''}</span><div class="bar"><i style="width:${c/n*100}%"></i></div><b>${c} of ${n}</b></div>`}).join('');
+const hide=kind==='before'||!bad.length;$('b-miss').hidden=$('mh').hidden=hide;$('b-new').textContent=kind?'Go to the question bank':'New set';$('copied').textContent='';
+$('b-copy').onclick=async()=>{const x=[`Trauma anesthesia ${kind?`test ${kind} the course`:'quiz'}: ${ok.length} of ${pool.length} (${pct})`,pre?`Before the course: ${pre.ok} of ${pre.n}`:'',...by.map(([k,c,n])=>`${T[k]}: ${c} of ${n}`)].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(x);$('copied').textContent='Copied'}catch{$('copied').textContent='Copying is blocked here. Take a screenshot instead.'}};
+$('missed').innerHTML=hide?'':bad.map(q=>`<div class="art"><p><b>${E(q.stem)}</b></p>${q.figure?`<figure class="fig">${fig(q)}</figure>`:''}<p>${run.a[q.id]?`You chose ${run.a[q.id]}. ${E(q.options['ABCD'.indexOf(run.a[q.id])])}`:'Left blank'}</p>${why(q)}</div>`).join('');
 $('b-miss').onclick=()=>begin(mix(bad.map(q=>q.id)),false);show('r');scrollTo(0,0)}
 $('rlead').textContent=`${Object.keys(A).length} articles, mostly reviews and society guidelines from 2016 to 2026. Start with the ${Object.values(A).filter(a=>a.core).length} marked Core.`;
 $('jump').innerHTML='<option value="">a section</option>'+S.map(s=>`<option value="${s.key}">${E(s.title)}</option>`).join('');
@@ -122,11 +143,11 @@ document.querySelectorAll('#topics input,#level').forEach(x=>x.onchange=avail);
 $('b-all').onclick=$('b-none').onclick=e=>{document.querySelectorAll('#topics input').forEach(x=>x.checked=e.target.id==='b-all');avail()};
 $('b-start').onclick=()=>begin(mix(picks()).slice(0,+$('count').value).map(q=>q.id),$('m-test').checked);
 $('b-oldmiss').onclick=()=>begin(mix(mem.missed.filter(i=>QI[i])),false);
-$('b-resume').onclick=()=>{show('q');draw()};$('b-new').onclick=()=>{run=null;save();setup()};
+$('b-resume').onclick=()=>{show('q');draw()};$('b-new').onclick=()=>{run=null;save();location.hash==='#quiz'?setup():location.hash='#quiz'};
 $('opts').onclick=e=>{const b=e.target.closest('.opt');if(b)pick(b.dataset.l)};
 $('b-prev').onclick=()=>go(-1);$('b-next').onclick=()=>go(1);$('b-end').onclick=finish;
 addEventListener('keydown',e=>{if($('v-q').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toUpperCase(),n='1234'.indexOf(k);if('ABCD'.includes(k)&&k.length===1)pick(k);else if(n>=0)pick('ABCD'[n]);else if(k==='ARROWRIGHT')go(1);else if(k==='ARROWLEFT'&&run.i)go(-1)});
-const route=()=>{if(location.hash==='#reading'){show('read');scrollTo(0,0)}else setup()};
+const route=()=>{const h=location.hash;if(h==='#reading'){show('read');scrollTo(0,0)}else if(h==='#test')tests();else{const ids=h.startsWith('#practice-')?(h.match(/[A-Z]{3}-\d\d/g)||[]).filter(i=>QI[i]):[];ids.length?begin(ids,false):setup()}};
 if(mem.run&&mem.run.ids&&mem.run.ids.every(i=>QI[i])&&!mem.run.done)run=mem.run;
 addEventListener('hashchange',route);
 const st=d=>{if(d&&d.v==='q'&&d.run){run=d.run;show('q');draw()}else route()};

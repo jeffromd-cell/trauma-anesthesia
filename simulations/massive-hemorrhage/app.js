@@ -49,7 +49,7 @@ function exhibit(k, s) {
   if (k === 'ecg') return `<figure>${ecgStrip(v, cal)}<figcaption>Lead II, 25 mm/s, 10 mm/mV. One small box is 40 ms. ${cal ? `<b>Rate ${v.hr}. R to R ${Math.round(60000 / v.hr)} ms. QT ${v.qt} ms.</b>` : ''}</figcaption><button class="plain" data-do="cal">${cal ? 'Hide calipers' : 'Measure with calipers'}</button></figure>`;
   if (k === 'ecgOld') { const o = { hr: 132, qt: 270 }; return `<figure>${ecgStrip(o, cal)}<figcaption>For comparison, the strip from the trauma bay.${cal ? ' <b>Rate 132. R to R 455 ms. QT 270 ms.</b>' : ''}</figcaption></figure>`; }
   if (k === 'art') return `<figure>${artStrip({ hr: 136, dbp: 50, ppMax: 40, ppMin: 30, vent: 16, marks: true })}<figcaption>Radial arterial line, 8 seconds, mmHg. A is the largest beat and B the smallest.</figcaption></figure>`;
-  if (k === 'art2') return `<figure>${artStrip({ hr: v.hr, dbp: v.dbp, ppMax: 50, ppMin: 46, vent: v.vent })}<figcaption>Radial arterial line now, 8 seconds, mmHg. Pulse pressure variation is 8%.</figcaption></figure>`;
+  if (k === 'art2') return `<figure>${artStrip({ hr: v.hr, dbp: v.dbp, ppMax: (v.sbp - v.dbp) * (1 + v.ppv / 200), ppMin: (v.sbp - v.dbp) * (1 - v.ppv / 200), vent: v.vent })}<figcaption>Radial arterial line now, 8 seconds, mmHg. Pulse pressure variation is ${v.ppv}%.</figcaption></figure>`;
   if (k === 'gas') return gasTable(last(s.gases));
   if (k === 'teg') return tegBlock(last(s.tegs), s.labs);
   if (k === 'count') return counts(s.b);
@@ -101,6 +101,7 @@ const NEED = { one: 'Choose one to go on.', multi: 'Choose at least one to go on
 const need = n => n.pick ? `Choose exactly ${n.pick} to go on.` : NEED[n.type];
 
 // ---------- feedback ----------
+const practice = ids => '../../questions/index.html#practice-' + [...new Set(ids)].join('-');
 const cite = k => k.map(x => { const [t, d] = REFS[x], m = t.match(/^(.*?)[ ,.](?:.*?)(\d{4})/), n = t.split(/[ .]/)[0] + ' ' + (t.match(/\b(19|20)\d\d\b/) || [''])[0]; return d ? `<a href="https://doi.org/${d}" target="_blank" rel="noopener">${n}</a>` : n; }).join(', ');
 const stop = t => /[.”?]$/.test(t) ? t : t + '.';
 function answerText(d) {
@@ -115,7 +116,7 @@ function detail(d) {
   const { n, r, a, opts } = d; let h = '';
   if (n.type === 'multi') h = `<ul class="marks">${opts.map((o, i) => { const p = a.includes(i); return o[1] || p ? `<li class="${o[1] ? (p ? 'ok' : 'miss') : 'no'}"><b>${o[1] ? (p ? 'Right' : 'Missed') : 'Not this'}</b><span>${o[0]}. ${o[2]}</span></li>` : ''; }).join('')}</ul>`;
   if (n.type === 'one' && r.g < 2) { const b = opts.find(o => o[1] === 2); h = `<p><b>Better answer:</b> ${b[0]}</p>`; }
-  return `${h}<h3>Why</h3><p>${n.why}</p><p class="small">Sources: ${cite(n.src)}</p>`;
+  return `${h}<h3>Why</h3><p>${typeof n.why === 'function' ? n.why(d.before) : n.why}</p><p class="small">Sources: ${cite(n.src)}</p>${r.g < 2 && QUIZ[n.id] ? `<p class="small"><a href="${practice(QUIZ[n.id])}">Practice ${QUIZ[n.id].length} quiz question${QUIZ[n.id].length > 1 ? 's' : ''} on this</a></p>` : ''}`;
 }
 function change(d) {
   const x = d.before.v, y = d.after.v, f = v => `${Math.round(v.sbp)}/${Math.round(v.dbp)}`, c = [];
@@ -164,7 +165,7 @@ function intro() {
   $('prog').innerHTML = STAGES.map(x => `<li>${x}</li>`).join(''); $('stage').textContent = ''; $('clock').textContent = 'Before arrival'; $('no').textContent = '';
   $('q').innerHTML = `<h1 id="qh" tabindex="-1">Massive hemorrhage simulation</h1>
     <p class="lead">A 41-year-old motorcyclist was hit by a car 35 minutes ago and is five minutes out by helicopter. Heart rate 128, pressure 86/54, GCS 14 and asking the same question over and over. The pelvis is open with a binder on.</p>
-    <p>You run the anesthesia from the trauma bay to the ICU. There are 21 decisions, plus one more if the patient arrests. What you choose changes the monitor, the gases and what happens next.</p>
+    <p>You run the anesthesia from the trauma bay to the ICU. There are 21 decisions, plus one more if the patient arrests. What you choose changes the monitor, the blood used, the later results and whether the patient lives.</p>
     <div class="modes"><button class="go" data-mode="learn">Start with feedback after each decision</button><button class="go alt" data-mode="test">Start with feedback at the end</button></div>
     <p class="small">Have a calculator handy. Your place is saved in this browser. The patient is fictional and the tracings are drawn by the program. The scoring has not been validated, so use it for teaching and not for grading.</p>`;
 }
@@ -184,18 +185,24 @@ function end() {
   const s = cur.s, { by, got, max } = results(), n = g => cur.done.filter(d => d.r.g === g).length;
   show(s.v); chart(s); $('stage').textContent = 'Debrief'; $('no').textContent = ''; $('clock').textContent = `Ended at minute ${s.min}`;
   $('prog').innerHTML = STAGES.map(x => `<li class="was">${x}</li>`).join('');
-  const story = (s.fl.arrests ? `The patient lost a pulse ${s.fl.arrests > 1 ? 'twice and got it back both times' : 'once and got it back'}. ` : 'The patient never lost a pulse. ') + (s.fl.late ? 'They reached the ICU packed, but colder than they needed to be.' : 'They reached the ICU packed, warming and making clot.');
+  const o = outcome(s), cost = costs(s), missed = cur.done.filter(d => d.r.g < 2).flatMap(d => QUIZ[d.n.id] || []);
+  const arr = s.fl.arrests ? `The patient lost a pulse ${s.fl.arrests > 1 ? 'twice' : 'once'}. ` : 'The patient never lost a pulse. ';
+  const story = [arr + 'They reached the ICU packed, warming and making clot.', arr + 'They survived, but reached the ICU colder and more acidotic than they needed to be, and needed extra blood.',
+    arr + 'They reached the ICU alive but still bleeding, on norepinephrine. Expect a return to the OR tonight, with a high risk of ARDS and organ failure.', `The patient died in the operating room at minute ${s.min}.`][o];
   const list = [...cur.done.map((d, i) => ({ d, i }))];
   $('q').innerHTML = `<h1 id="qh" tabindex="-1">Debrief</h1><p class="lead">${story} You had ${n(2)} strong decisions, ${n(1)} partly right and ${n(0)} missed.</p>
+    <h2>What changed the outcome</h2><p>${s.fl.dead ? `The patient had received ${s.b.r} units of red cells when the heart stopped for good.` : `Red cells given: <b>${s.b.r}</b>. With every decision right it is 16.`}</p>${cost.length ? `<ul>${cost.map(x => `<li>${x}.</li>`).join('')}</ul>` : '<p>No decision cost the patient blood or time.</p>'}<p class="small">Each of these adds to one running total that sets the blood used, the later results and survival. It is a teaching rule written for this case and not a prediction for real patients.</p>
+    ${missed.length ? `<p><a class="go" href="${practice(missed)}">Practice the quiz questions on what you missed</a></p>` : ''}
     <figure>${curveSvg()}<figcaption>Systolic pressure and MAP in mmHg against minutes since arrival. Dips are the hemorrhage and the choices that made it worse.</figcaption></figure>
     <h2>By skill</h2><div class="bars">${Object.keys(SKILLS).filter(k => by[k]).map(k => `<div><span>${SKILLS[k]}</span><i><b style="width:${by[k][0] / by[k][1] * 100}%"></b></i><em>${by[k][0]} of ${by[k][1]}</em></div>`).join('')}</div>
     <h2>Every decision</h2><p class="small">Open one to read why. “Replay from here” takes you back to that point and clears what came after it.</p>
     ${list.map(({ d, i }) => `<details${d.r.g === 0 && i === list.find(x => x.d.r.g === 0)?.i ? ' open' : ''}><summary><span class="tag g${d.r.g}">${GRADE[d.r.g]}</span><span>${d.n.title.replace(/[“”]/g, '')}</span></summary><p><b>${d.n.q}</b></p><p>You answered: ${stop(answerText(d))}</p><p>${d.r.say || ''}</p>${detail(d)}<button class="plain" data-back="${i}">Replay from here</button></details>`).join('')}
+    ${o === 3 ? '<p>The case stopped early, so later decisions are not scored. Replay from any point above to try for a different result.</p>' : ''}
     <h2>Talk these through</h2><ul><li>What were you weighing when you decided on blood?</li><li>When the pressure fell, what was on your list before you acted?</li><li>What did you say to the surgeon, and what would you say next time?</li><li>What will you do differently on your next trauma call?</li></ul>
     <div class="modes"><button class="go" data-do="copy">Copy my results</button><button class="go alt" data-do="again">Start over</button></div><p id="copied" class="small" role="status"></p>
     <h2>References</h2><ol class="refs">${Object.values(REFS).map(([t, d, p]) => `<li>${t} ${p ? `PMID ${p}. <a href="https://doi.org/${d}" target="_blank" rel="noopener">DOI</a>` : ''}</li>`).join('')}</ol>`;
 }
-const copyText = () => { const { by, got, max } = results(); return `Massive hemorrhage simulation, ${new Date().toLocaleDateString()}\n${st.mode === 'learn' ? 'Feedback after each decision' : 'Feedback at the end'}\nScore ${got} of ${max}. ${cur.s.fl.arrests ? 'Arrest, pulse regained.' : 'No arrest.'}\n${Object.keys(SKILLS).filter(k => by[k]).map(k => `${SKILLS[k]}: ${by[k][0]} of ${by[k][1]}`).join('\n')}\n\n${cur.done.map((d, i) => `${i + 1}. ${d.n.title}: ${GRADE[d.r.g]}. ${answerText(d)}`).join('\n')}`; };
+const copyText = () => { const { by, got, max } = results(); return `Massive hemorrhage simulation, ${new Date().toLocaleDateString()}\n${st.mode === 'learn' ? 'Feedback after each decision' : 'Feedback at the end'}\nScore ${got} of ${max}. ${['Reached the ICU stable.', 'Survived with avoidable blood loss.', 'Reached the ICU still bleeding.', 'Died in the OR.'][outcome(cur.s)]} Red cells given: ${cur.s.b.r}.\n${Object.keys(SKILLS).filter(k => by[k]).map(k => `${SKILLS[k]}: ${by[k][0]} of ${by[k][1]}`).join('\n')}\n\n${cur.done.map((d, i) => `${i + 1}. ${d.n.title}: ${GRADE[d.r.g]}. ${answerText(d)}`).join('\n')}`; };
 
 // ---------- events ----------
 let armed = 0;

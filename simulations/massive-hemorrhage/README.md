@@ -16,6 +16,7 @@ If you change a number in `case.js`, change it in the guide too.
 - The patient is fictional and the tracings are drawn by the program.
 - The contents of the blood coolers were made up for the case. Match them to your own massive transfusion protocol.
 - The reduced induction doses are a teaching rule. The guideline cited advises a lower sedative dose but gives no number.
+- Errors are carried forward as extra blood loss, in red cell units. The weights and cutoffs are in `load` and `outcome` in `case.js`. They are teaching rules, not a physiologic model.
 - The scoring has not been validated. Use it for teaching, not for grading.
 - The page keeps the learner's place in their own browser. It sends no answers anywhere. It loads one font from Google.
 - Literature checked December 31, 2026.

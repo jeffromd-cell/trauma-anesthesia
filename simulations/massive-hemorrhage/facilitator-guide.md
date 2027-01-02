@@ -237,6 +237,8 @@ Packs in, temporary closure on, binder back on. The ICU nurse arrives.
 
 ### Arrest branch
 
+The computer version carries errors forward. Late blood, no TXA, missed calcium, cold and extra crystalloid make later gases, TEG values and pressures worse, and a team with many errors can lose the patient. The numbers in this guide are for a team on the best path. With mannequins, use your judgment to make them worse.
+
 Pulseless electrical activity with EtCO₂ 8. Breaks after the team gives blood under pressure and calcium, and the surgeon compresses the aorta. Epinephrine alone does not bring the patient back. Return of pulses at two minutes, to State 4 with a pressure of 76/40 (MAP 52). The patient does not die in this case unless you decided that before the session and told your co-facilitators.
 
 ## 5. Result cards
