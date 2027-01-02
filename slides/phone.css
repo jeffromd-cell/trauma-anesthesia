@@ -1,0 +1,55 @@
+/* Shared by both lectures. Above 700px, or with the phone held sideways, the slides keep their normal 16:9 layout. */
+.phone{display:none}
+.hb{display:grid;grid-template-columns:var(--l,440px) 1fr;gap:26px 24px;align-items:center}
+.hb>div{display:flex;align-items:center;gap:18px}
+.hb i{display:block;height:56px;flex:none;width:calc((100% - 150px)*var(--v));background:#3F7541;border-radius:0 6px 6px 0}
+.hb i.t{background:#2AA6B1}
+@media screen and (max-width:700px) and (orientation:portrait){
+#deck{background:#fff}
+#deck .frame{width:auto;height:auto;overflow:visible}
+#deck .frame>section{position:static;transform:none;width:auto;height:auto;min-height:0;overflow:visible;padding:24px 18px 32px;font-size:18px;line-height:1.45}
+#deck section *{max-width:100%!important}
+#deck section :where(div,p,h1,h2,h3,ul,ol,svg,img){position:static!important;white-space:normal!important;text-align:left!important}
+#deck section :where(div,p,h1,h2,h3,ul,ol){width:auto!important;font-size:inherit!important}
+#deck section :where(div):not(.step,.hb,.hb>div){display:block!important}
+#deck h1{font-size:38px!important;line-height:1.05;letter-spacing:0}
+#deck h2,#deck .ask h2{font-size:30px!important;line-height:1.1;margin:0 0 16px}
+#deck .drape h2{font-size:36px!important}
+#deck h3{font-size:22px!important;margin-top:20px!important}
+#deck .lead{font-size:20px!important;line-height:1.4}
+#deck .divn{font-size:20px!important}
+#deck .big{font-size:60px!important}
+#deck section p{margin-top:0;margin-bottom:12px}
+#deck .gap,#deck .gapl,#deck .col,#deck .row>*+*,#deck .steps{margin-top:18px!important}
+#deck ul,#deck ol{padding-left:24px!important;line-height:1.45!important}
+#deck li,#deck .say li,#deck .ask li{margin-bottom:12px}
+#deck .src,#deck .ref,#deck .lab{font-size:15px!important;line-height:1.4;overflow-wrap:anywhere}
+#deck .src{margin:24px 0 0!important;padding-top:10px;border-top:1px solid #B9CDB9}
+#deck section svg{display:block;width:100%!important;height:auto!important;margin:16px 0}
+#deck .drape{min-height:calc(100dvh - 125px)!important}
+#deck .step{gap:12px;margin-bottom:12px}#deck .step p{margin:0}#deck .step .n{width:22px!important;flex:none;font-size:22px!important}#deck .steps{gap:0}
+#deck .ans{padding:16px!important}
+/* tables: one block per row, with the column heading above each value */
+#deck table{display:block;width:auto!important;font-size:18px!important;margin-top:18px!important}
+#deck tbody{display:block}
+#deck tr{display:block;padding:14px 0;border-bottom:1px solid #B9CDB9}
+#deck tr:has(th){display:none}
+#deck td{display:block;border:0;padding:0 0 8px;width:auto!important}
+#deck td:first-child{font-weight:700;font-size:20px;color:#195533}
+#deck td[data-n]::before{content:attr(data-n)}
+#deck td:empty{display:none}
+#deck td:not(:first-child)::before{content:attr(data-h);display:block;font-size:15px;font-weight:600;color:#4A5A50}
+/* tables that already fit */
+#deck table.keep{display:table;width:100%!important}#deck .keep tbody{display:table-row-group}
+#deck .keep tr,#deck .keep tr:has(th){display:table-row}#deck .keep th,#deck .keep td{display:table-cell;padding:9px 12px 9px 0;border-bottom:1px solid #B9CDB9;width:auto!important;font-size:18px;color:inherit}
+#deck .keep th{font-size:15px;color:#4A5A50}#deck .keep td:not(:first-child)::before{content:none}
+/* slides whose drawing is too wide for a phone show a phone version instead */
+#deck .alt>:not(h2,.src,.phone){display:none!important}
+#deck .alt>.phone{display:block!important}
+#deck .hb{display:grid!important;grid-template-columns:1fr;gap:4px}#deck .hb p{margin:10px 0 0}#deck .hb i{height:26px;width:calc((100% - 90px)*var(--v))}#deck .hb>div{gap:10px;margin-bottom:6px}
+.phone a{display:block;padding:10px 0;color:#195533;font-weight:600}
+.phone dt{font-weight:800;color:#195533;font-size:20px}.phone dd{margin:2px 0 16px}.phone dl{margin:0}
+.notes{padding:16px 18px 32px}
+#bar{display:grid;grid-template-columns:1fr 1.5fr 1fr;padding:8px 12px max(8px,env(safe-area-inset-bottom))}
+#bar button{padding:0 6px}#bar #toc{grid-column:1/-1;max-width:none;width:100%;order:-2}#bar #full{display:none}#bar #prev{order:-1}#bar #next{order:1}
+}

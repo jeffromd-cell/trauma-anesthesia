@@ -27,6 +27,7 @@ const REFS = {
   ket: ['Sciorilli JV, et al. Is ketamine safe for traumatic brain injury? Meta-analysis. J Crit Care 2026;91:155347.', '10.1016/j.jcrc.2025.155347', '41197253'],
   hemotion: ['Turgeon AF, et al. Liberal or restrictive transfusion strategy in TBI (HEMOTION). N Engl J Med 2024;391:722-35.', '10.1056/NEJMoa2404360', '38869931', 'HEMOTION 2024'],
   train: ['Taccone FS, et al. Restrictive vs liberal transfusion in acute brain injury (TRAIN). JAMA 2024;332:1623-33.', '10.1001/jama.2024.20424', '39382241', 'TRAIN 2024'],
+  rossaint: ['Rossaint R, et al. The European guideline on management of major bleeding and coagulopathy following trauma: sixth edition. Crit Care 2023;27:80.', '10.1186/s13054-023-04327-7', '36859355', 'European guideline 2023'],
   rescue: ['Hutchinson PJ, et al. Craniectomy versus craniotomy for acute subdural hematoma. N Engl J Med 2023;388:2219-29.', '10.1056/NEJMoa2214172', '37092792']
 };
 const STAGES = ['Trauma bay', 'CT and monitors', 'Raised ICP', 'Craniotomy', 'Handoff'];
@@ -35,7 +36,16 @@ const SKILLS = { air: 'Chest and ventilator', cpp: 'Perfusion pressure', icp: 'L
 // Set vital signs. QT follows heart rate unless it is given. A brain injury pattern lengthens it later in the case.
 const set = (s, o) => { Object.assign(s.v, o); if (o.hr && !o.qt) s.v.qt = Math.round((s.fl.longQt ? 530 : 405) * Math.sqrt(60 / s.v.hr)); };
 const mapOf = v => Math.round((v.sbp + 2 * v.dbp) / 3), cppOf = v => mapOf(v) - Math.round(v.icp);
-const harm = s => { s.fl.harm = (s.fl.harm || 0) + 1; };
+const harm = (s, k = 1) => { s.fl.harm = (s.fl.harm || 0) + k; };
+// Each choice that lowers the pressure or oxygen reaching the brain, or leaves ICP or CO₂ untreated, adds to harm.
+// The total sets the ICP when the drain goes in, the swelling at the end of the case, the pupils and the outcome.
+// The cutoffs are teaching rules for this case, not a validated model. The best path adds nothing.
+const outcome = s => { const h = s.fl.harm || 0; return h < 2 ? 0 : h < 5 ? 1 : h < 10 ? 2 : 3; };
+const END = [   // ICP, pressure at the ear, heart rate and pupils [right, left] when he leaves the OR
+  { icp: 13, sbp: 116, dbp: 60, hr: 76, p2: 0.8, pup: [[3, 'brisk'], [3, 'brisk']] },
+  { icp: 19, sbp: 118, dbp: 62, hr: 82, p2: 1.1, pup: [[4, 'slow'], [3, 'brisk']] },
+  { icp: 27, sbp: 122, dbp: 66, hr: 94, p2: 1.35, pup: [[5, 'fixed'], [3, 'slow']] },
+  { icp: 46, sbp: 104, dbp: 54, hr: 112, p2: 1.7, pup: [[6, 'fixed'], [6, 'fixed']] }];
 const newState = () => ({
   fl: {}, delay: 0, gases: [], curve: [], given: [],
   v: { hr: 96, sbp: 148, dbp: 82, spo2: 95, vent: 20, et: 34, temp: 36.5, qt: 320, ta: 0.27, ppv: 8, perf: 0.8, art: false, icp: null, p2: 1.3, pip: null, plat: null, peep: 5, vts: 480, vte: null, fio2: 1, cough: 0 }
@@ -110,11 +120,11 @@ const NODES = [
   scene: () => `<p>“Stab wound to the chest,” says the emergency resident. “Shouldn’t we let him ride at 90?” Chest tube output is 200 mL and has slowed. Pressure is 122/68. He takes lisinopril for hypertension.</p>`,
   q: 'What do you aim for?',
   opts: [
-    ['Systolic about 90 until the chest is sorted out', 0, 'That is for uncontrolled bleeding with a healthy brain. His bleeding has slowed and his brain is injured.'],
-    ['MAP at least 65, as for any anesthetic', 0, 'If his ICP is 20, a MAP of 65 leaves a perfusion pressure of 45.'],
+    ['Systolic about 90 until the chest is sorted out', 0, 'That is for uncontrolled bleeding with a healthy brain. His bleeding has slowed and his brain is injured.', s => harm(s)],
+    ['MAP at least 65, as for any anesthetic', 0, 'If his ICP is 20, a MAP of 65 leaves a perfusion pressure of 45.', s => harm(s)],
     ['Systolic at least 110 and MAP at least 80', 2, 'The nurse writes both numbers on the board.'],
     ['Systolic at least 100', 0, 'The Brain Trauma Foundation suggests 100 for ages 50 to 69 and 110 for ages 15 to 49 and over 70. At 70 he is on the line, so his floor is 110.'],
-    ['Systolic under 140 to limit bleeding in the head', 0, 'That comes from spontaneous hemorrhage. In trauma, hypotension is the danger.']],
+    ['Systolic under 140 to limit bleeding in the head', 0, 'That comes from spontaneous hemorrhage. In trauma, hypotension is the danger.', s => harm(s)]],
   why: 'Without a monitor, assume ICP is about 20. A MAP of 80 then gives a perfusion pressure of 60. The Brain Trauma Foundation suggests a systolic of at least 110 for ages 15 to 49 and over 70, and at least 100 for ages 50 to 69. The old single cutoff of 90 is out of date.', src: ['carney', 'conti'] },
 
 { id: 'orders', st: 0, t: 10, sk: 'icp', type: 'multi',
@@ -129,10 +139,10 @@ const NODES = [
     ['Gas, sodium, CBC, coagulation tests and TEG', 1, 'Send them to be sure. You also need a starting sodium before hypertonic saline.'],
     ['TXA 2 g IV over 20 minutes', 0, 'CRASH-3 showed no significant overall reduction in head injury death, 18.5% with TXA and 19.8% with placebo. The subgroup with mild to moderate injury did better. Severe injury did not benefit, and his is severe.'],
     ['Albumin 5%, 500 mL', 0, 'In the SAFE brain injury patients, two-year mortality was 33% with albumin and 20% with saline.'],
-    ['Half-normal saline with dextrose at 100 mL an hour', 0, 'Free water moves into the injured brain, and extra glucose is harmful. Use normal saline or lactated Ringer’s.']],
-  fx: (s, r) => { const p = i => r.picked.includes(i); s.fl.seda = p(0); s.fl.up = p(1); s.v.art = p(3); set(s, { hr: p(0) ? 90 : 108, sbp: p(0) ? 120 : 146, dbp: p(0) ? 66 : 84 }); if (p(5)) s.given.push('TXA 2 g'); },
+    ['Half-normal saline with dextrose at 100 mL an hour', 0, 'Free water moves into the injured brain, and extra glucose is harmful. Use normal saline. Lactated Ringer’s is slightly hypotonic, and the European guideline says to avoid it in severe head injury.']],
+  fx: (s, r) => { const p = i => r.picked.includes(i); s.fl.seda = p(0); s.fl.up = p(1); s.v.art = p(3); set(s, { hr: p(0) ? 90 : 108, sbp: p(0) ? 120 : 146, dbp: p(0) ? 66 : 84 }); if (p(5)) s.given.push('TXA 2 g'); if (!r.g) harm(s); },
   after: (s, r) => s.fl.seda ? 'He settles on the ventilator.' : 'He has had nothing for pain and his heart rate is climbing.',
-  why: 'These are the first steps for every severe brain injury, whether or not ICP is known: position, neck veins, comfort, oxygen, CO₂ and pressure. They cost little and can start before the scan.', src: ['uab', 'collar', 'ramos', 'safe', 'crash3'] },
+  why: 'These are the first steps for every severe brain injury, whether or not ICP is known: position, neck veins, comfort, oxygen, CO₂ and pressure. They cost little and can start before the scan.', src: ['uab', 'collar', 'ramos', 'safe', 'crash3', 'rossaint'] },
 
 { id: 'gas1', st: 0, t: 14, sk: 'lab', type: 'one', ex: () => ['gas', 'labs'],
   enter: s => { set(s, { hr: 92, sbp: 120, dbp: 66, spo2: 97, et: 36, vent: 14, art: true, fio2: 0.6, vte: 440 }); s.gases.push(gas(1, 'Trauma bay, FiO₂ 0.6', 7.28, 52, { po2: 96, bd: 2, lac: s.fl.harm ? 3.6 : 2.7, hb: 12.4, na: 139, k: 3.9, ica: 1.16, glu: 172, osm: 292 })); },
@@ -140,9 +150,9 @@ const NODES = [
   scene: () => `<p>The arterial line is in. The junior resident looks at the monitor: “EtCO₂ is 36, so his CO₂ is perfect.” The coagulation tests and TEG are normal.</p>`,
   q: 'What do you do with this gas?',
   opts: [
-    ['Nothing. EtCO₂ is in the target range', 0, 'The brain sees the arterial CO₂, which is 52. It is opening his cerebral vessels and raising ICP.'],
-    ['Give bicarbonate for the acidosis', 0, 'Bicarbonate is 24. This is a respiratory acidosis, and bicarbonate turns into more CO₂.'],
-    ['Raise the tidal volume to 800 mL', 0, 'It would lower CO₂ through a lung that has just been re-expanded and has a hole in it. Use the rate.'],
+    ['Nothing. EtCO₂ is in the target range', 0, 'The brain sees the arterial CO₂, which is 52. It is opening his cerebral vessels and raising ICP.', s => harm(s)],
+    ['Give bicarbonate for the acidosis', 0, 'Bicarbonate is 24. This is a respiratory acidosis, and bicarbonate turns into more CO₂.', s => harm(s)],
+    ['Raise the tidal volume to 800 mL', 0, 'It would lower CO₂ through a lung that has just been re-expanded and has a hole in it. Use the rate.', s => harm(s)],
     ['Raise the rate to bring PaCO₂ to 35 to 40, and remember the gap of 16', 2, 'You write “PaCO₂ 52, EtCO₂ 36” next to each other on the board.']],
   why: 'The arterial to end-tidal gap averaged 13 mmHg on arrival in one study of serious brain injury, and 15 when the chest was injured too. The correlation was poor. Set the ventilator from a gas, then use EtCO₂ to follow changes. Repeat the gas when the chest changes. Clotting is normal and needs nothing more.', src: ['price', 'sardesai', 'uab'] },
 
@@ -151,6 +161,7 @@ const NODES = [
   scene: () => `<p>PaCO₂ is 52 at a rate of 14 with the tidal volume unchanged. You want a PaCO₂ of 38.</p>`,
   q: 'What rate do you set?', help: 'At a steady tidal volume, new rate = old rate × current PaCO₂ ÷ target PaCO₂.',
   good: '14 × 52 ÷ 38 is 19.', bad: 'Set about 19. That is 14 × 52 ÷ 38.',
+  fx: (s, r) => { if (!r.g) harm(s); },
   post: s => set(s, { vent: 19, et: 27 }),
   why: 'EtCO₂ falls to 27, and with this gap that is right. If someone sees 27 and turns the rate down, his arterial CO₂ goes back to 50. Watch that he has time to exhale as the rate goes up. The estimate assumes dead space stays the same, so confirm it with a gas in 15 minutes.', src: ['uab', 'price', 'esicm'] },
 
@@ -161,9 +172,9 @@ const NODES = [
   scene: () => `<p>Right acute subdural hematoma, <b>8 mm</b> thick, with <b>4 mm</b> of midline shift and right temporal contusions. The left lung is up, the chest tube is in place and the heart and great vessels are clear. No cervical fracture is seen, but the spine is not cleared yet.</p>`,
   q: 'What do you plan with neurosurgery?',
   opts: [
-    ['ICU, sedation off, neuro checks every hour', 0, 'He was GCS 7 with an abnormal scan. You cannot follow an exam that sedation and rocuronium have hidden.'],
+    ['ICU, sedation off, neuro checks every hour', 0, 'He was GCS 7 with an abnormal scan. You cannot follow an exam that sedation and rocuronium have hidden.', s => harm(s, 2)],
     ['An ICP monitor now, levetiracetam, and a clear trigger for surgery', 2, '“I’ll put in a ventricular drain,” says the neurosurgeon. “If the ICP won’t stay under 20 or a pupil changes, we operate. My room is 30 minutes from being free.”'],
-    ['Extubate him to get a proper exam', 0, 'He has a GCS of 7, a chest tube and a swelling brain. He needs his airway and his CO₂ controlled.'],
+    ['Extubate him to get a proper exam', 0, 'He has a GCS of 7, a chest tube and a swelling brain. He needs his airway and his CO₂ controlled.', s => harm(s, 2)],
     ['Craniotomy immediately, before anything else', 1, 'It may come to that. This clot is under the usual limits of 10 mm thick or 5 mm of shift, so ICP and pupils decide.']],
   after: (s, r) => { s.given.push('Levetiracetam 500 mg'); },
   why: 'Surgical guidance is to evacuate a subdural over 10 mm thick or with over 5 mm of shift whatever the GCS. A smaller one in a comatose patient goes to surgery if GCS has dropped by 2, the pupils are asymmetric or fixed, or ICP is over 20. UAB places a monitor for GCS 8 or less with an abnormal scan and gives one dose of levetiracetam 500 mg.', src: ['bullock', 'uab', 'wses'] },
@@ -174,14 +185,14 @@ const NODES = [
   scene: () => `<p>The nurse prints a strip because the monitor looks different. Pressure is 122/66 and steady.</p>`,
   q: 'What is the most likely cause, and what do you do?',
   opts: [
-    ['Acute coronary occlusion. Aspirin and heparin', 0, 'Heparin with a fresh subdural could kill him. Get a 12-lead and troponin first.'],
+    ['Acute coronary occlusion. Aspirin and heparin', 0, 'Heparin with a fresh subdural could kill him. Get a 12-lead and troponin first.', s => harm(s, 4)],
     ['Changes from the brain injury. Get a 12-lead, troponin, potassium and magnesium, avoid drugs that prolong the QT, and keep going', 2, 'Troponin is slightly raised. The echo later shows normal function and no effusion.'],
     ['Tamponade from the stab wound. Go to the OR for a window', 1, 'It is right to think of it with this wound. The ultrasound showed no fluid, the pressure is steady and this is not the EKG of tamponade. Repeat the ultrasound if the pressure falls.'],
     ['Low potassium. Give 40 mEq quickly', 0, 'His potassium is 3.9. Check it again, since mannitol and hypertonic saline will lower it.']],
   why: 'Brain injury can cause deep inverted T waves, U waves, ST changes, a long QT and a stunned ventricle. The QT here is about 450 ms at a rate of 84, or roughly 530 corrected. Leave out ondansetron and haloperidol for now. A weak heart also changes which vasopressor you choose.', src: ['conti'] },
 
 { id: 'wave', st: 1, t: 32, sk: 'mon', type: 'one', ex: () => ['icp'], hideCpp: 1,
-  enter: s => { set(s, { hr: 90, sbp: 120, dbp: 63, icp: s.fl.harm ? 31 : 28, p2: 1.35, et: 28, spo2: 98 }); s.fl.icpOnly = 1; },
+  enter: s => { set(s, { hr: 90, sbp: 120, dbp: 63, icp: [28, 30, 33, 36][outcome(s)], p2: 1.35, et: 28, spo2: 98 }); s.fl.icpOnly = 1; },
   title: 'ICP waveform',
   scene: s => `<p>The ventricular drain is in and leveled at the ear canal. ICP is ${s.v.icp}. The neurosurgeon asks you to look at the shape of the wave before the number.</p>`,
   q: 'What does the waveform show?',
@@ -213,12 +224,12 @@ const NODES = [
     ['Sit him up to 70°', 0, 'Going from 30° to 45° added nothing to ICP. Higher than that costs blood pressure, and it bends a spine that is not cleared.'],
     ['Put the head down to improve blood flow', 0, 'Venous drainage gets worse and ICP climbs.'],
     ['Mannitol 80 g now, before moving anything', 0, 'He still has four fixable reasons for a high ICP. Fix those in the next minute and look again.']],
-  fx: (s, r) => { const p = i => r.picked.includes(i); let d = 0; if (p(0)) d += 2; if (p(1)) d += 1; if (p(2)) d += 1; if (p(3)) d += 3; if (p(5)) d -= 7; s.v.icp -= d; if (p(4)) set(s, { sbp: 98, dbp: 52, hr: 98 }); },
+  fx: (s, r) => { const p = i => r.picked.includes(i); let d = 0; if (p(0)) d += 2; if (p(1)) d += 1; if (p(2)) d += 1; if (p(3)) d += 3; if (p(5)) d -= 7; if (!r.g) harm(s); s.v.icp -= d; if (p(4)) set(s, { sbp: 98, dbp: 52, hr: 98 }); },
   after: (s, r) => r.g === 2 ? `ICP comes down to ${s.v.icp} in two minutes, with no drugs.` : `ICP is ${s.v.icp}. The nurse points out what is left, and you fix it together.`,
   why: 'The skull drains through the neck veins. Collar, head position, tube tie and bed angle all act on the same outflow. Also check for a full bladder, a tight chest and a ventilator he is fighting.', src: ['collar', 'ramos', 'uab', 'ncs'] },
 
 { id: 'level', st: 2, t: 35, sk: 'cpp', type: 'num', unit: 'mmHg', ex: () => ['level'],
-  enter: s => set(s, { hr: 88, sbp: 122, dbp: 65, icp: s.fl.harm ? 24 : 22, p2: 1.2, et: 28 }),
+  enter: s => set(s, { hr: 88, sbp: 122, dbp: 65, icp: [22, 23, 25, 26][outcome(s)], p2: 1.2, et: 28 }),
   min: s => cppOf(s.v) - 12, max: s => cppOf(s.v) - 10,
   title: 'Arterial transducer level',
   scene: s => `<p>The bed is now head up 30°. The monitor shows a MAP of 84, an ICP of ${s.v.icp} and a CPP of ${cppOf(s.v)}. The arterial transducer is still at the heart. The ear canal is <b>15 cm higher</b>.</p>`,
@@ -323,7 +334,7 @@ const NODES = [
     if (a.d[0] === 'M') { g = x >= 60 && x <= 80 ? 2 : x >= 20 && x < 60 ? 1 : 0; say = g === 2 ? `${x} g is ${(x / 80).toFixed(2)} g/kg. ICP falls to 25 and the right pupil is 5 mm and sluggish. Run it over 15 minutes and replace what he loses in urine.` : g ? `It helps. In herniation UAB gives the full 1 g/kg, which is 80 g.` : x > 80 ? 'More than 1 g/kg. The diuresis takes his pressure with it.' : 'Too little to help.'; set(s, g ? { ...good, icp: g === 2 ? 25 : 29 } : { icp: 33 }); if (g) s.fl.man = 1; if (x > 80) { harm(s); set(s, { sbp: 104, dbp: 50, hr: 96, icp: 26 }); } }
     else if (a.d[0] === '3') { g = x >= 200 && x <= 350 ? 2 : 1; say = g === 2 ? 'ICP falls to 26 and the right pupil is 5 mm and sluggish. A second bolus is fine at a sodium of 146. Mannitol 80 g would also have been right.' : 'The right idea. A bolus is 250 mL.'; set(s, { ...good, icp: g === 2 ? 26 : 30 }); }
     else { g = 1; say = '30 mL can rescue a herniating patient. He still has no central line, so 3% saline or mannitol is quicker.'; set(s, { ...good, icp: 27 }); }
-    s.fl.sluggish = g > 0; return { g, say };
+    if (!g && x <= 80) harm(s); s.fl.sluggish = g > 0; return { g, say };
   },
   why: 'Active herniation is where the UAB guideline uses mannitol: 1 g/kg over 15 minutes, not in a hypovolemic patient. He has had volume, his PPV is low and he has a catheter. Avoid it if sodium is over 155 or osmolality over 320.', src: ['uab', 'sibicc', 'ncs', 'bullock'] },
 
@@ -341,7 +352,7 @@ const NODES = [
     ['Transducer at the ear, CPP at least 60, pressor on a pump', 1, 'The same target as before, measured at the same level.'],
     ['PEEP of 15 to protect the lungs', 0, 'He is oxygenating well. High PEEP can lower MAP and raise ICP with no gain. Leave it at 5 to 8.'],
     ['Sevoflurane at 1.5 MAC to control the pressure', 0, 'At that dose it dilates cerebral vessels and lowers MAP. Both work against him.']],
-  fx: (s, r) => { const p = i => r.picked.includes(i); s.fl.n2o = p(1); s.fl.drain = p(4); if (p(7)) set(s, { icp: 31, sbp: 104, dbp: 50 }); if (p(6)) { s.v.peep = 15; set(s, { pip: 36, plat: 30, icp: 28 }); } },
+  fx: (s, r) => { const p = i => r.picked.includes(i); s.fl.n2o = p(1); s.fl.drain = p(4); if (!r.g) harm(s); if (p(7)) set(s, { icp: 31, sbp: 104, dbp: 50 }); if (p(6)) { s.v.peep = 15; set(s, { pip: 36, plat: 30, icp: 28 }); } },
   post: s => { s.v.peep = 5; },
   why: 'The aim is a slack brain, steady pressure and no movement. The outcome evidence does not clearly favor one agent. Every item here either lowers brain volume or prevents a spike.', src: ['eger', 'carney', 'esicm', 'conti'] },
 
@@ -393,9 +404,9 @@ const NODES = [
 
 /* ---------------- 5. HANDOFF ---------------- */
 { id: 'leave', st: 4, t: 135, sk: 'com', type: 'multi', ex: () => ['pupils', 'trend'],
-  enter: s => { s.fl.blown = 0; s.fl.end = 1; set(s, { hr: 76, sbp: 116, dbp: 60, icp: 13, p2: 0.8, vent: 19, et: 32, pip: 24, plat: 19, vte: 470, spo2: 99, ta: -0.2, fio2: 0.4 }); s.gases.push(gas(4, 'End of case, FiO₂ 0.4', 7.40, 37, { po2: 118, bd: 2, lac: 1.7, hb: 9.9, na: 147, k: 3.8, ica: 1.13, glu: 152, osm: s.fl.man ? 311 : 305 })); },
+  enter: s => { s.fl.blown = 0; s.fl.end = 1; const e = s.fl.end4 = END[outcome(s)]; set(s, { hr: e.hr, sbp: e.sbp, dbp: e.dbp, icp: e.icp, p2: e.p2, vent: 19, et: 32, pip: 24, plat: 19, vte: 470, spo2: 99, ta: -0.2, fio2: 0.4 }); s.gases.push(gas(4, 'End of case, FiO₂ 0.4', 7.40, 37, { po2: 118, bd: 2, lac: [1.7, 2.1, 3.0, 5.2][outcome(s)], hb: 9.9, na: 147, k: 3.8, ica: 1.13, glu: 152, osm: s.fl.man ? 311 : 305 })); },
   title: 'Transport and handoff to the ICU',
-  scene: () => `<p>The bone flap is back on and the dressing is done. The ICU nurse calls: “What do I need to know, and what am I watching for?”</p>`,
+  scene: s => `<p>${['The bone flap is back on and the dressing is done.', 'The bone flap is back on, but it was a tight fit. ICP is 19 and the right pupil is slow.', 'The brain swelled during closure, so the bone flap has been left off. ICP is 27 and the right pupil is fixed.', 'The brain swelled out of the opening and could not be closed under bone. ICP is 46 after every step you have, and both pupils are fixed. Neurosurgery has gone to speak with his family.'][outcome(s)]} The ICU nurse calls: “What do I need to know, and what am I watching for?”</p>`,
   q: 'Choose everything that belongs in the transport and the handoff.',
   opts: [
     ['CPP 60 to 70 with the arterial transducer at the ear, ICP under 22', 1, 'Without the level, the next person may move it and be off by 11 mmHg.'],
@@ -407,6 +418,7 @@ const NODES = [
     ['Collar still on, spine not cleared, tilt the bed and do not bend him', 1, 'This keeps the neck veins open and the spine safe until someone clears it.'],
     ['Cool to 33 °C overnight to protect the brain', 0, 'Early cooling has not improved outcome. Keep him between 36 and 38 °C and treat fever.'],
     ['Travel head up 30° with ICP, arterial line and capnogram on, and propofol running', 1, 'Transport is when he will cough, lie flat and be bagged too fast.']],
+  fx: (s, r) => { const p = i => r.picked.includes(i), w = [1, 5, 7].filter(p).length; if (w) { harm(s, w); const e = s.fl.end4 = END[outcome(s)]; set(s, { hr: e.hr, sbp: e.sbp, dbp: e.dbp, icp: e.icp, p2: e.p2 }); } },
   why: 'The handoff has the targets, how they were measured, what has gone wrong once already and what to check first. Ask the nurse to say it back. In RESCUE-ASDH, putting the bone back gave results similar to leaving it off, so ask the surgeon which was done and what ICP should prompt a call.', src: ['uab', 'sibicc', 'rescue', 'dual'] }
 ];
 
@@ -439,4 +451,10 @@ function run(answers) {
   }
   return { s, n: null, done };
 }
-if (typeof module !== 'undefined') module.exports = { NODES, run, REFS, newState, mapOf, cppOf };
+// Quiz questions that go with each decision. The debrief links to them.
+const QUIZ = {
+  pip: ['THO-11'], drop: ['AIR-15', 'THO-02'], vt: ['AIR-18'], target: ['TBI-01', 'TBI-08'], orders: ['HEM-05', 'TBI-09', 'TBI-07'], gas1: ['TBI-05', 'INI-07'], rate: ['TBI-05'],
+  cpp: ['TBI-03', 'TBI-02'], level: ['TBI-03'], press: ['TBI-04', 'TBI-11'], tiers: ['TBI-12', 'TBI-13'], osm: ['TBI-12'], pupil: ['TBI-06'], osm2: ['TBI-06'], pip2: ['THO-11', 'AIR-15'],
+  gas2: ['TBI-05', 'TBI-10'], leave: ['TEA-11', 'TEA-12']
+};
+if (typeof module !== 'undefined') module.exports = { NODES, run, REFS, newState, mapOf, cppOf, outcome, QUIZ };

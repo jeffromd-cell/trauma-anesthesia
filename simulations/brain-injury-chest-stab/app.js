@@ -42,8 +42,8 @@ function gasTable(g) {
 }
 const labTable = () => `<table><caption>Coagulation tests and TEG</caption><thead><tr><th>Test</th><th>Result</th><th>Range</th></tr></thead><tbody>${[['INR', '1.0', '0.9 to 1.2'], ['Platelets, ×10⁹/L', 224, '150 to 400'], ['Fibrinogen, mg/dL', 310, '200 to 400'], ['Rapid TEG ACT, s', 105, '86 to 118'], ['Rapid TEG MA, mm', 64, '55 to 70'], ['Rapid TEG LY30, %', 0.8, '0 to 3']].map(r => row(...r)).join('')}</tbody></table>`;
 const pupils = s => {
-  const f = s.fl, bad = (f.harm || 0) >= 3;
-  return f.end ? [bad ? [4, 'slow'] : [3, 'brisk'], [3, 'brisk']] : f.blown ? [f.sluggish ? [5, 'slow'] : [6, 'fixed'], [3, 'brisk']] : [[3, 'brisk'], [3, 'brisk']];
+  const f = s.fl;
+  return f.end ? f.end4.pup : f.blown ? [f.sluggish ? [5, 'slow'] : [6, 'fixed'], [3, 'brisk']] : [[3, 'brisk'], [3, 'brisk']];
 };
 const fig = (svg, cap) => `<figure>${svg}<figcaption>${cap}</figcaption></figure>`;
 function exhibit(k, s) {
@@ -103,6 +103,7 @@ const NEED = { one: 'Choose one to go on.', multi: 'Choose at least one to go on
 const need = n => n.pick ? `Choose exactly ${n.pick} to go on.` : NEED[n.type];
 
 // ---------- feedback ----------
+const practice = ids => '../../questions/index.html#practice-' + [...new Set(ids)].join('-');
 const link = ([, d,, , url], text) => `<a href="${d ? 'https://doi.org/' + d : url}" target="_blank" rel="noopener">${text}</a>`;
 const cite = k => k.map(x => { const r = REFS[x]; return link(r, r[3] || r[0].split(/[ .]/)[0] + ' ' + r[0].match(/\b(19|20)\d\d\b/)[0]); }).join(', ');
 const stop = t => /[.”?]$/.test(t) ? t : t + '.';
@@ -118,7 +119,7 @@ function detail(d) {
   const { n, r, a, opts } = d; let h = '';
   if (n.type === 'multi') h = `<ul class="marks">${opts.map((o, i) => { const p = a.includes(i); return o[1] || p ? `<li class="${o[1] ? (p ? 'ok' : 'miss') : 'no'}"><b>${o[1] ? (p ? 'Right' : 'Missed') : 'Not this'}</b><span>${o[0]}. ${o[2]}</span></li>` : ''; }).join('')}</ul>`;
   if (n.type === 'one' && r.g < 2) { const b = opts.find(o => o[1] === 2); h = `<p><b>Better answer:</b> ${b[0]}</p>`; }
-  return `${h}<h3>Why</h3><p>${n.why}</p><p class="small">Sources: ${cite(n.src)}</p>`;
+  return `${h}<h3>Why</h3><p>${n.why}</p><p class="small">Sources: ${cite(n.src)}</p>${r.g < 2 && QUIZ[n.id] ? `<p class="small"><a href="${practice(QUIZ[n.id])}">Practice ${QUIZ[n.id].length} quiz question${QUIZ[n.id].length > 1 ? 's' : ''} on this</a></p>` : ''}`;
 }
 function change(d) {
   const x = d.before.v, y = d.after.v, f = v => `${Math.round(v.sbp)}/${Math.round(v.dbp)}`, c = [];
@@ -172,7 +173,7 @@ function intro() {
   $('prog').innerHTML = STAGES.map(x => `<li>${x}</li>`).join(''); $('stage').textContent = ''; $('clock').textContent = 'Before arrival'; $('no').textContent = '';
   $('q').innerHTML = `<h1 id="qh" tabindex="-1">Brain injury and chest stab simulation</h1>
     <p class="lead">A 70-year-old man was hit on the head with a bat and stabbed once in the left chest. He is three minutes out, already intubated. Heart rate 96, pressure 148/82, SpO₂ 95%. His GCS was 7 before the tube.</p>
-    <p>You run the anesthesia from the trauma bay through CT and craniotomy to the ICU. There are ${NODES.length} decisions on the chest, the ventilator, perfusion pressure and raised ICP. What you choose changes the monitor and what happens next.</p>
+    <p>You run the anesthesia from the trauma bay through CT and craniotomy to the ICU. There are ${NODES.length} decisions on the chest, the ventilator, perfusion pressure and raised ICP. What you choose changes the monitor, how much the brain swells and whether he survives.</p>
     <div class="modes"><button class="go" data-mode="learn">Start with feedback after each decision</button><button class="go alt" data-mode="test">Start with feedback at the end</button></div>
     <p class="small">Have a calculator handy. Your place is saved in this browser. The patient is fictional and the tracings and scans are drawn by the program. The scoring has not been validated, so use it for teaching and not for grading.</p>`;
 }
@@ -194,9 +195,14 @@ function end() {
   const s = cur.s, { by, got, max } = results(), n = g => cur.done.filter(d => d.r.g === g).length;
   show(s); chart(s); $('stage').textContent = 'Debrief'; $('no').textContent = ''; $('clock').textContent = `Ended at minute ${s.min}`;
   $('prog').innerHTML = STAGES.map(x => `<li class="was">${x}</li>`).join('');
-  const hm = s.fl.harm || 0, story = (hm >= 3 ? 'He reached the ICU with the clot out, an ICP of 13 and a right pupil that is still slow to react. ' : 'He reached the ICU with the clot out, an ICP of 13 and both pupils brisk. ') + (hm ? `${hm} of your choices put the injured brain at more risk.` : 'None of your choices lowered the pressure or oxygen reaching his brain.');
+  const o = outcome(s), missed = cur.done.filter(d => d.r.g < 2).flatMap(d => QUIZ[d.n.id] || []);
+  const cost = cur.done.filter(d => (d.after.fl.harm || 0) > (d.before.fl.harm || 0));
+  const story = ['He reached the ICU with the clot out, an ICP of 13 and both pupils brisk.', 'He reached the ICU with the clot out, but his ICP is 19 and the right pupil is still slow. Expect a longer ICU stay.',
+    'He reached the ICU with the bone flap off, an ICP of 27 and a fixed right pupil. If he survives, severe disability is likely.', 'The swelling could not be controlled. Both pupils are fixed, and he died in the ICU the next day.'][o];
   const list = [...cur.done.map((d, i) => ({ d, i }))];
   $('q').innerHTML = `<h1 id="qh" tabindex="-1">Debrief</h1><p class="lead">${story} You had ${n(2)} strong decisions, ${n(1)} partly right and ${n(0)} missed.</p>
+    <h2>What changed the outcome</h2>${cost.length ? `<p>These decisions put the injured brain at more risk:</p><ul>${cost.map(d => `<li>${d.n.title}</li>`).join('')}</ul>` : '<p>No decision lowered the pressure or oxygen reaching his brain.</p>'}<p class="small">Each of these adds to one running total that sets the swelling, the pupils and survival. It is a teaching rule written for this case and not a prediction for real patients.</p>
+    ${missed.length ? `<p><a class="go" href="${practice(missed)}">Practice the quiz questions on what you missed</a></p>` : ''}
     <figure>${curveSvg()}<figcaption>MAP, ICP and CPP in mmHg at each of the 28 decisions. ICP and CPP start when the drain goes in, and the skull is open from decision 25 until closure. MAP reads about 11 lower from decision 16 because the transducer moves up to the ear.</figcaption></figure>
     <h2>By skill</h2><div class="bars">${Object.keys(SKILLS).filter(k => by[k]).map(k => `<div><span>${SKILLS[k]}</span><i><b style="width:${by[k][0] / by[k][1] * 100}%"></b></i><em>${by[k][0]} of ${by[k][1]}</em></div>`).join('')}</div>
     <h2>Every decision</h2><p class="small">Open one to read why. “Replay from here” takes you back to that point and clears what came after it.</p>
@@ -205,7 +211,7 @@ function end() {
     <div class="modes"><button class="go" data-do="copy">Copy my results</button><button class="go alt" data-do="again">Start over</button></div><p id="copied" class="small" role="status"></p>
     <h2>References</h2><ol class="refs">${Object.values(REFS).map(r => `<li>${r[0]} ${r[2] ? `PMID ${r[2]}. ` : ''}${link(r, r[1] ? 'DOI' : 'Link')}</li>`).join('')}</ol>`;
 }
-const copyText = () => { const { by, got, max } = results(); return `Brain injury and chest stab simulation, ${new Date().toLocaleDateString()}\n${st.mode === 'learn' ? 'Feedback after each decision' : 'Feedback at the end'}\nScore ${got} of ${max}. ${cur.s.fl.harm || 0} choices put the brain at more risk.\n${Object.keys(SKILLS).filter(k => by[k]).map(k => `${SKILLS[k]}: ${by[k][0]} of ${by[k][1]}`).join('\n')}\n\n${cur.done.map((d, i) => `${i + 1}. ${d.n.title}: ${GRADE[d.r.g]}. ${answerText(d)}`).join('\n')}`; };
+const copyText = () => { const { by, got, max } = results(); return `Brain injury and chest stab simulation, ${new Date().toLocaleDateString()}\n${st.mode === 'learn' ? 'Feedback after each decision' : 'Feedback at the end'}\nScore ${got} of ${max}. ${['ICP 13, pupils brisk.', 'ICP 19, right pupil slow.', 'ICP 27, right pupil fixed.', 'Died of brain swelling.'][outcome(cur.s)]}\n${Object.keys(SKILLS).filter(k => by[k]).map(k => `${SKILLS[k]}: ${by[k][0]} of ${by[k][1]}`).join('\n')}\n\n${cur.done.map((d, i) => `${i + 1}. ${d.n.title}: ${GRADE[d.r.g]}. ${answerText(d)}`).join('\n')}`; };
 
 // ---------- events ----------
 let armed = 0;

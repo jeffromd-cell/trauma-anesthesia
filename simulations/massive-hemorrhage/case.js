@@ -42,6 +42,23 @@ function gas(n, when, ph, pco2, o) {
   return { n, when, ph, pco2, hco3: +hco3.toFixed(1), ...o };
 }
 
+// ---- what earlier decisions cost ----
+// Each mistake adds to one running total, in extra red cell units. The total sets the blood used, the later vital
+// signs, gases and TEG, and the outcome. The weights and cutoffs are teaching rules for this case, not a validated model.
+// The best path adds nothing, so it matches the facilitator guide.
+const load = s => { const f = s.fl; return Math.min(6, s.delay * 0.6) + (f.cryst ? 2 : 0) + (f.noTxa ? 2 : 0) + (f.pressor ? 2 : 0) + (f.cold ? 2 : 0) + (f.arrests || 0) * 4 + (f.noPack ? 3 : 0) + (f.caLate ? 2 : 0) + (f.ratio ? 2 : 0) + (f.tegMiss || 0) * 2 + (f.late ? 3 : 0); };
+const sev = s => Math.min(1, load(s) / 24), extra = s => Math.round(load(s));
+const mix = (good, bad, k) => good + (bad - good) * k;
+const bdOf = (ph, pco2) => Math.max(0, Math.round(-0.93 * (24 * pco2 / 10 ** (9 - ph) - 24.4 + 14.8 * (ph - 7.4))));
+const DEATH = 20;                                    // at this total the bleeding cannot be stopped
+const outcome = s => s.fl.dead ? 3 : load(s) < 4 ? 0 : load(s) < 12 ? 1 : 2;
+const costs = s => { const f = s.fl, d = Math.round(s.delay); return [
+  [d > 0, `Blood or surgery was held up by about ${d} minute${d > 1 ? 's' : ''}`], [f.cryst, 'Saline was used in place of blood'], [f.noTxa, 'TXA was not ordered on arrival'],
+  [f.cold, 'The room and the patient were not warmed early'], [f.pressor, 'A vasopressor was used in place of volume'], [f.noPack, 'The surgeon was not asked to pack when the pressure fell'],
+  [f.caLate, 'Low calcium was missed on the strip'], [f.ratio, 'The plasma count was wrong, so plasma fell behind'], [f.tegMiss, 'The TEG was not fully treated'],
+  [f.late, 'The operation went on after it should have stopped'], [f.arrests, `The patient arrested ${f.arrests > 1 ? f.arrests + ' times' : 'once'}`]].filter(x => x[0]).map(x => x[1]); };
+const died = s => { s.fl.dead = 1; bp(s, 11, 9, 34, { pea: true, et: 5, perf: 0.01, spo2: null }); };
+
 const NODES = [
 /* ---------------- 1. TRAUMA BAY ---------------- */
 { id: 'prep', st: 0, t: -2, sk: 'res', type: 'multi', pick: 4,
@@ -108,7 +125,7 @@ const NODES = [
     ['CT of the head before the OR', 0, 'A patient with a positive FAST and a systolic of 84 should go to the OR. The head is scanned afterward.']],
   fx: (s, r) => {
     const p = i => r.picked.includes(i);
-    s.fl.txa = p(0); s.fl.ca1 = p(2); s.fl.sent = p(7); if (p(6)) s.fl.warm = 1; if (!p(3)) s.fl.cryst = 1;
+    s.fl.txa = p(0); s.fl.noTxa = !p(0); s.fl.ca1 = p(2); s.fl.sent = p(7); if (p(6)) s.fl.warm = 1; s.fl.cold = !s.fl.warm; if (!p(3)) s.fl.cryst = 1;
     if (p(5)) { s.fl.pressor = 1; bp(s, 96, 66, 124, { perf: 0.3 }); } else bp(s, r.g ? 92 : 84, r.g ? 58 : 50, r.g ? 126 : 134, { perf: 0.5 });
     s.v.temp = s.fl.warm ? 35.6 : 35.3; s.v.qt = s.fl.ca1 ? 268 : 275;
   },
@@ -227,6 +244,7 @@ const NODES = [
     ['“Pressure is 58 over 30, MAP 39. I need you to pack and hold the aorta while I catch up.”', 2, 'The surgeon’s hand goes in. The pressure climbs to 70/40 and stays there.', s => { s.fl.pack = 1; bp(s, 70, 40, 144, { et: 17, spo2: 95, perf: 0.24 }); }],
     ['Turn up the infuser and tell the surgeon when things settle', 0, 'The infuser is already flat out. The surgeon thinks you are keeping up.'],
     ['A liter of saline wide open while the next cooler comes', 0, 'The pressure reads 66/36. The patient loses another 0.4 °C and the clot gets weaker.', s => { s.fl.cryst = 1; s.v.temp -= 0.4; bp(s, 66, 36, 146); }]],
+  post: s => { s.fl.noPack = !s.fl.pack; },
   why: 'The surgeon can control the bleeding only if someone says what the pressure is. Give the number and one clear request. Published UAB practice avoids early pressors. In AVERT-Shock, low-dose vasopressin cut blood use without changing mortality, and that was a supplement to blood.', src: ['lammers', 'avert', 'lagrone'] },
 
 { id: 'count', st: 2, t: 12, sk: 'com', type: 'num', unit: 'units of plasma', min: 2, max: 2, ex: () => ['count'],
@@ -235,6 +253,7 @@ const NODES = [
   q: 'How many units of plasma are you behind, if you want 1:1 with red cells?',
   good: 'Eight red cells and six plasma leaves you two behind. You call the blood bank and ask for four extra plasma with the next cooler.',
   bad: 'Two. Eight red cells have gone in and six plasma. Each cooler puts you two further behind unless you ask for more.',
+  fx: (s, r) => { s.fl.ratio = r.g < 2; },
   why: 'Pack contents differ from hospital to hospital, so learn yours. One apheresis platelet covers about six red cells. In PROPPR, 1:1:1 lowered death from bleeding at 24 hours, 9.2% against 14.6%. Death from any cause at 24 hours and 30 days was not clearly different. Somebody has to own the count and say it out loud.', src: ['proppr', 'lagrone', 'simmons'] },
 
 { id: 'ecg2', st: 2, t: 13, sk: 'mon', type: 'one', ex: () => ['ecg', 'ecgOld'],
@@ -247,7 +266,7 @@ const NODES = [
     ['The QT is long for this rate. Magnesium 2 g', 0, 'You read the strip correctly. Magnesium treats torsades, and it would relax the vessels of a patient whose problem is low calcium.'],
     ['The QT is long for this rate. Calcium chloride 1 g now, repeat if needed', 2, null, s => { s.fl.ca2 = 1; if (s.fl.pack) bp(s, 80, 46, 138, { et: 20, spo2: 97, perf: 0.38, qt: 276 }); else bp(s, 70, 40, 140, { et: 17, qt: 276, perf: 0.28 }); }]],
   after: (s, r) => s.fl.ca2 ? (s.fl.pack ? 'Within 90 seconds the pressure is 80/46 and the QT is shorter.' : 'The QT shortens and the pressure reaches 70/40. It stays there until the surgeon packs.') : null,
-  post: s => { s.fl.crash = !s.fl.pack && !s.fl.ca2; if (s.fl.crash) bp(s, 40, 20, 128, { et: 9, perf: 0.05 }); },
+  post: s => { s.fl.caLate = !s.fl.ca2; s.fl.crash = !s.fl.pack && !s.fl.ca2; if (s.fl.crash) bp(s, 40, 20, 128, { et: 9, perf: 0.05 }); },
   why: 'A faster heart should have a shorter QT. This one got longer, so you do not need a correction formula to see it. Low calcium stretches the ST segment, weakens the heart and relaxes the vessels. Give it on the strip and the story, without waiting for the gas. If all you have is gluconate, give about three times the dose.', src: ['wray', 'lammers', 'lagrone'] },
 
 { id: 'pea2', st: 2, t: 14, sk: 'res', type: 'one', skip: s => !s.fl.crash, arrest: 1, ref: 'pea' },
@@ -255,7 +274,7 @@ const NODES = [
 { id: 'gas2', st: 2, t: 15, sk: 'lab', type: 'one', ex: () => ['gas'],
   enter: s => {
     if (s.fl.arrests && s.v.sbp < 76) bp(s, 76, 40, 136, { et: 19 }); s.v.pea = false;
-    s.gases.push(gas(2, 'Pressure 58, FiO₂ 1.0', s.fl.cryst ? 7.12 : 7.15, 42, { po2: 238, bd: s.fl.cryst ? 15 : 14, lac: 9.4, hb: s.fl.cryst ? 6.6 : 7.1, na: 142, k: 5.6, ica: s.fl.ca1 ? 0.96 : 0.78, glu: 214 }));
+    s.gases.push(gas(2, 'Pressure 58, FiO₂ 1.0', s.gas2ph = +mix(s.fl.cryst ? 7.12 : 7.15, 7.02, sev(s)).toFixed(2), 42, { po2: 238, bd: Math.max(14, bdOf(s.gas2ph, 42)), lac: +mix(9.4, 13, sev(s)).toFixed(1), hb: s.fl.cryst ? 6.6 : 7.1, na: 142, k: 5.6, ica: s.fl.ca1 ? 0.96 : 0.78, glu: 214 }));
   },
   title: 'The gas from the pressure drop',
   scene: s => `<p>When this was drawn, EtCO₂ was 15 and the pulse oximeter read 93% with a poor trace. The junior resident asks, “EtCO₂ was 15. Aren’t we blowing off too much CO₂?”</p>`,
@@ -272,22 +291,22 @@ const NODES = [
 /* ---------------- 4. COAGULOPATHY ---------------- */
 { id: 'teg', st: 3, t: 17, sk: 'lab', type: 'multi', ex: () => ['teg'],
   enter: s => {
-    bp(s, 78, 44, 134, { et: 24, spo2: 97, perf: 0.4, ppv: 19, qt: 274, temp: s.fl.warm ? 34.8 : 34.4 }); s.b = { r: 13, p: 11, l: 2, c: 0 };
-    const c = s.fl.cryst ? 8 : 0;
-    s.tegs.push({ n: 'Spleen out', act: 152, k: c ? 4.4 : 3.4, ang: c ? 46 : 50, ma: 41 - c, ly: s.fl.txa ? 1.2 : 8.0 });
-    s.labs = { inr: 1.9, fib: c ? 95 : 110, plt: c ? 74 : 82 };
+    const k = sev(s), x = extra(s), c = s.fl.cryst ? 8 : 0, m = (a, b) => Math.round(mix(a, b, k));
+    bp(s, m(78, 64), m(44, 34), m(134, 146), { et: m(24, 18), spo2: 97, perf: 0.4, ppv: m(19, 27), qt: 274, temp: +mix(s.fl.warm ? 34.8 : 34.4, 33.8, k).toFixed(1) }); s.b = { r: 13 + x, p: 11 + x - (s.fl.ratio ? 3 : 0), l: 2 + Math.floor(x / 6), c: 0 };
+    s.tegs.push({ n: 'Spleen out', act: m(152, 176), k: +mix(c ? 4.4 : 3.4, 6, k).toFixed(1), ang: m(c ? 46 : 50, 38), ma: m(41 - c, 30), ly: s.fl.txa ? 1.2 : 8.0 });
+    s.labs = { inr: +mix(1.9, 2.5, k).toFixed(1), fib: m(c ? 95 : 110, 70), plt: m(c ? 74 : 82, 52) };
   },
   title: 'The spleen is out and everything oozes',
   scene: s => `<p>There is no single vessel to tie. Temperature is ${s.v.temp.toFixed(1)} °C. The TEG is on the screen. ${s.fl.txa ? 'TXA went in when the patient arrived.' : 'You have not given TXA. Injury was about an hour ago.'}</p>`,
   q: 'Choose everything this TEG calls for.',
   opts: s => [
     ['Prothrombin complex concentrate, 25 units/kg', 0, 'There is no warfarin or Xa inhibitor to reverse. In PROCOAG it saved no blood during massive transfusion and more patients clotted.'],
-    ['Plasma', 1, 'ACT is 152 seconds, over the cutoff of 128. The clot starts late because factors are low.'],
-    ['Cryoprecipitate', 1, `The angle is ${s.fl.cryst ? 46 : 50}°, under 65, and fibrinogen is ${s.fl.cryst ? 95 : 110} mg/dL. The clot builds slowly.`],
+    ['Plasma', 1, `ACT is ${s.tegs[1].act} seconds, over the cutoff of 128. The clot starts late because factors are low.`],
+    ['Cryoprecipitate', 1, `The angle is ${s.tegs[1].ang}°, under 65, and fibrinogen is ${s.labs.fib} mg/dL. The clot builds slowly.`],
     s.fl.txa ? ['A second gram of TXA', 0, 'LY30 is 1.2%, under the cutoff of 3. The first dose is working.'] : ['TXA', 1, 'LY30 is 8.0%, over the cutoff of 3, and you are inside 3 hours. It should have gone in at arrival.'],
-    ['Platelets', 1, `MA is ${s.fl.cryst ? 33 : 41} mm, under 55. The clot never gets strong.`],
+    ['Platelets', 1, `MA is ${s.tegs[1].ma} mm, under 55. The clot never gets strong.`],
     ['Recombinant factor VIIa', 0, 'It works poorly in a cold, acidotic patient and it causes clots.']],
-  fx: (s, r) => { s.fl.txa = 1; s.b = { r: 14, p: 13, l: 3, c: r.picked.includes(2) ? 16 : 0 }; bp(s, r.g ? 90 : 82, r.g ? 54 : 46, 126, { et: 27, perf: 0.5 }); },
+  fx: (s, r) => { s.fl.txa = 1; s.fl.tegMiss = 2 - r.g; const k = sev(s), d = Math.round(14 * k); s.b = { r: s.b.r + 1, p: s.b.p + 2, l: s.b.l + 1, c: r.picked.includes(2) ? 16 : 0 }; bp(s, (r.g ? 90 : 82) - d, (r.g ? 54 : 46) - d, 126 + d, { et: 27 - Math.round(6 * k), perf: 0.5 }); },
   after: (s, r) => r.g === 2 ? 'The products are ordered by name and amount. The blood bank warns that cryoprecipitate has to thaw, about 30 minutes in real life.' : 'The oozing continues while the rest is sorted out.',
   why: 'Read it left to right: when it starts, how fast it builds, how strong it gets and whether it lasts. Treat what is abnormal, then repeat it. CRYOSTAT-2 gave cryoprecipitate to everyone early and found no benefit, 25.3% against 26.1% mortality. It still makes sense for a measured deficit.', src: ['brill', 'buzzard', 'cryo', 'procoag'] },
 
@@ -299,7 +318,7 @@ const NODES = [
     ['“Okay. I’ll keep up as best I can.”', 0, 'The surgeon reaches for the drill. An hour is a long time at this temperature.'],
     ['“I’m a little worried about how things are going up here.”', 1, '“Aren’t we all,” says the surgeon, and keeps working. There was no number and no request.'],
     ['“You need to stop. This is not safe.”', 1, 'The surgeon stops and asks why. You are now arguing instead of planning.'],
-    [`“pH ${s.gases[1].ph.toFixed(2)}, ${s.v.temp.toFixed(1)} degrees, MA ${s.tegs[1].ma}, 14 red cells in. I recommend we pack, close temporarily and go to the ICU.”`, 2, 'The surgeon stops and looks at the field, then at the monitor.']],
+    [`“pH ${s.gases[1].ph.toFixed(2)}, ${s.v.temp.toFixed(1)} degrees, MA ${s.tegs[1].ma}, ${s.b.r} red cells in. I recommend we pack, close temporarily and go to the ICU.”`, 2, 'The surgeon stops and looks at the field, then at the monitor.']],
   why: 'Ongoing bleeding, acidosis, cold and coagulopathy together are the reasons to stop at damage control. Four numbers and a recommendation take ten seconds to say, and they give the surgeon something to act on.', src: ['simmons', 'lagrone', 'tyb'] },
 
 { id: 'surg2', st: 3, t: 19, sk: 'com', type: 'one',
@@ -311,29 +330,33 @@ const NODES = [
     ['“The binder and the packs can hold the pelvis. The patient is still cold and not clotting. I’m asking you to close now, and we come back tomorrow.”', 2, '“Okay. Pack, close, let’s go.”'],
     ['Say nothing more and write down that you raised it', 0, 'The chart will be complete. The patient will be colder.', s => { s.fl.late = 1; s.v.temp -= 0.3; }],
     ['Ask the nurse to call the chief of surgery', 1, 'That is a fair step if a direct second try fails. You have not made one yet.']],
+  after: s => load(s) >= DEATH ? 'The oozing never stops. The clot is too weak, the patient is too cold, and the heart arrests on the table. This time the pulse does not come back.' : null,
+  post: s => { if (load(s) >= DEATH) died(s); },
   why: 'Say it twice. The second time, answer the concern that was raised and make the request specific. If that fails, call for help.', src: ['lagrone', 'simmons'] },
 
 /* ---------------- 5. RECOVERY ---------------- */
 { id: 'vent', st: 4, t: 22, sk: 'air', type: 'num', unit: 'mL', min: 435, max: 590, ex: () => ['gas', 'art2', 'teg'],
   enter: s => {
-    bp(s, 112, 64, 108, { et: 33, spo2: 99, perf: 0.85, ppv: 8, qt: 300, temp: s.fl.late ? 34.9 : 35.4, vent: 18 }); s.b = { r: 16, p: 15, l: 3, c: 16 };
-    s.gases.push(gas(3, 'Packed, FiO₂ 0.5', s.fl.late ? 7.24 : 7.27, 40, { po2: 182, bd: s.fl.late ? 9 : 8, lac: s.fl.late ? 6.8 : 6.0, hb: 8.3, na: 143, k: 4.7, ica: 1.14, glu: 186 }));
-    s.tegs.push({ n: 'Packed', act: 121, k: 1.9, ang: 66, ma: 57, ly: 1.0 }); s.labs = { inr: 1.4, fib: 205, plt: 118 };
+    const k = sev(s), x = extra(s), m = (a, b) => Math.round(mix(a, b, k)), ph = +mix(7.27, 7.1, k).toFixed(2);
+    bp(s, m(112, 84), m(64, 46), m(108, 132), { et: m(33, 27), spo2: 99, perf: 0.85 - 0.3 * k, ppv: m(8, 15), qt: 300, temp: +(35.4 - (s.fl.late ? 0.5 : 0) - 1.1 * k).toFixed(1), vent: 18 });
+    s.b = { r: 16 + x, p: 15 + x - (s.fl.ratio ? 2 : 0), l: 3 + Math.floor(x / 6), c: 16 + (x >= 12 ? 16 : 0) };
+    s.gases.push(gas(3, 'Packed, FiO₂ 0.5', ph, 40, { po2: m(182, 96), bd: bdOf(ph, 40), lac: +mix(6, 11.5, k).toFixed(1), hb: 8.3, na: 143, k: +mix(4.7, 5.4, k).toFixed(1), ica: 1.14, glu: 186 }));
+    s.tegs.push({ n: 'Packed', act: m(121, 146), k: +mix(1.9, 3.2, k).toFixed(1), ang: m(66, 52), ma: m(57, 44), ly: 1.0 }); s.labs = { inr: +mix(1.4, 1.9, k).toFixed(1), fib: m(205, 125), plt: m(118, 66) };
   },
   title: 'Packs in, belly covered',
-  scene: () => `<p>The arterial line no longer swings and the pulse pressure has filled out. The gap between arterial CO₂ and EtCO₂ is down to 7. The junior resident asks what tidal volume to give the ICU.</p><p>The patient is 178 cm. <b>Predicted body weight is 73 kg.</b> Actual weight is 80 kg.</p>`,
+  scene: s => `<p>${['The arterial line no longer swings and the pulse pressure has filled out.', 'The arterial line swings less than it did. The patient needed more blood than expected to get here.', 'The arterial line still swings. Blood is soaking through the packs, and the patient needs norepinephrine along with the blood to hold this pressure.'][outcome(s)]} The gap between arterial CO₂ and EtCO₂ is ${s.gases[2].pco2 - s.v.et}. The junior resident asks what tidal volume to give the ICU.</p><p>The patient is 178 cm. <b>Predicted body weight is 73 kg.</b> Actual weight is 80 kg.</p>`,
   q: 'What tidal volume do you set?',
   good: '6 to 8 mL/kg of predicted weight is 440 to 580 mL. Set the rate from the arterial CO₂.',
   bad: 'Aim for 440 to 580 mL. That is 6 to 8 mL/kg of the predicted weight, 73 kg.',
-  why: 'Transfusion, shock and injury all set the lungs up for ARDS. Compare this arterial trace with the one after induction: the swing is gone because the ventricle is full.', src: ['kang', 'cann', 'lagrone'] },
+  why: s => 'Transfusion, shock and injury all set the lungs up for ARDS, and each extra unit adds to the risk. ' + (s.v.ppv < 10 ? 'Compare this arterial trace with the one after induction: the swing is gone because the ventricle is full.' : 'Compare this arterial trace with the one after induction. Some swing remains, so the patient may still need volume.'), src: ['kang', 'cann', 'lagrone'] },
 
 { id: 'leave', st: 4, t: 24, sk: 'com', type: 'multi',
   title: 'The ICU nurse is ready for you',
   scene: () => `<p>“What’s still packed? What’s my pressure goal? When was the TXA?”</p>`,
   q: 'Choose everything that belongs in the handoff or needs doing before you leave.',
-  opts: [
-    ['Call the blood bank, stop the MTP and send unused blood back', 1, 'Blood keeps coming until someone turns it off.'],
-    ['Say the coagulopathy is fixed, so labs can wait until morning', 0, 'The patient is still cold with a lactate near 6. Repeat the gas, calcium and TEG within the hour.'],
+  opts: s => [
+    outcome(s) < 2 ? ['Call the blood bank, stop the MTP and send unused blood back', 1, 'Blood keeps coming until someone turns it off.'] : ['Tell the blood bank the bleeding has not stopped, and keep the MTP running', 1, 'The packs are soaking through. Say who will call to turn the MTP off.'],
+    ['Say the coagulopathy is fixed, so labs can wait until morning', 0, `The patient is still cold with a lactate of ${s.gases[2].lac}. Repeat the gas, calcium and TEG within the hour.`],
     ['The head has not been scanned. Systolic at least 110 until it is', 1, 'This is the piece most likely to be lost, and the reason for your target.'],
     ['What is packed, and when the surgeon plans to come back', 1, 'The ICU needs to know what bleeding to expect and what stays covered.'],
     ['Products in, last gas and TEG, calcium total, TXA dose and time', 1, 'The next dose of each depends on these.'],
@@ -342,6 +365,13 @@ const NODES = [
     ['Start heparin tonight for clot prevention', 0, 'The clotting risk is coming, but not with fresh packs and an unscanned head. Ask the team when prophylaxis starts.']],
   why: 'The patient who bled tonight may clot too much tomorrow. The handoff covers what was fixed, what was not and what to look for first.', src: ['lagrone', 'buzzard', 'tobin'] }
 ];
+
+// Quiz questions that go with each decision. The debrief links to them.
+const QUIZ = {
+  prep: ['TEA-05'], rabt: ['INI-01', 'INI-03'], blood: ['INI-04', 'HEM-06'], orders: ['MED-02', 'MED-06', 'HEM-04'], loop: ['TEA-04', 'TEA-06'], target: ['HEM-01', 'HEM-02'],
+  gas1: ['INI-05'], seq: ['AIR-01', 'TEA-02'], dose: ['AIR-04', 'AIR-08'], pea1: ['THO-01'], et: ['INI-07'], drop: ['MED-08', 'TEA-09'], count: ['HEM-03', 'TEA-10'], ecg2: ['MED-04', 'MED-05'],
+  pea2: ['THO-01'], gas2: ['COA-12', 'HEM-20'], teg: ['VIS-02', 'VIS-03', 'HEM-09'], surg: ['HEM-18', 'TEA-07'], surg2: ['TEA-08'], vent: ['AIR-18'], leave: ['TEA-11', 'COA-08']
+};
 
 // The arrest branch is one decision reached from two places.
 const PEA = {
@@ -354,8 +384,8 @@ const PEA = {
     ['PEA from an empty heart. Blood under pressure, calcium, and a hand on the aorta', 2, 'The pulse comes back in two minutes at 76/40.'],
     ['PEA. Epinephrine 1 mg and compressions, then look for a cause', 1, 'Compressions move little blood through an empty heart. The pulse returns only after the blood and calcium go in.'],
     ['Ventricular fibrillation. Shock at 200 J', 0, 'The rhythm is organized. A shock will not help it.']],
-  after: (s, r) => r.g === 0 ? 'Then the blood and calcium go in, someone compresses the aorta, and the pulse comes back.' : null,
-  post: s => { s.fl.pack = s.st >= 2 ? 1 : s.fl.pack; s.fl.noBlood = 0; if (s.st >= 2) s.fl.ca2 = 1; bp(s, 76, 40, 136, { pea: false, et: 19, spo2: 95, perf: 0.3 }); },
+  after: (s, r) => r.g === 0 && s.fl.arrests > 1 ? 'This is the second arrest, and the cause was not treated. The pulse does not come back.' : r.g === 0 ? 'Then the blood and calcium go in, someone compresses the aorta, and the pulse comes back.' : null,
+  post: (s, r) => { if (r.g === 0 && s.fl.arrests > 1) return died(s); s.fl.pack = s.st >= 2 ? 1 : s.fl.pack; s.fl.noBlood = 0; if (s.st >= 2) s.fl.ca2 = 1; bp(s, 76, 40, 136, { pea: false, et: 19, spo2: 95, perf: 0.3 }); },
   why: 'The monitor shows electricity and the arterial line and EtCO₂ show flow, so read them together. In traumatic arrest the reversible causes come first: hypovolemia, hypoxia, tension pneumothorax and tamponade.', src: ['carenzo', 'lagrone', 'wray']
 };
 NODES.forEach((n, i) => { if (n.ref === 'pea') NODES[i] = { ...PEA, ...n }; });
@@ -377,12 +407,13 @@ function grade(n, s, a) {
 function run(answers) {
   const s = newState(), done = []; let k = 0;
   for (const n of NODES) {
+    if (s.fl.dead) break;
     if (n.skip && n.skip(s)) continue;
     s.st = n.st; if (n.enter) n.enter(s);
     const before = JSON.parse(JSON.stringify(s));
     if (k >= answers.length) return { s, n, done, before };
     const r = grade(n, s, answers[k]);
-    if (n.fx) n.fx(s, r); if (n.post) n.post(s);
+    if (n.fx) n.fx(s, r); if (n.post) n.post(s, r);
     const extra = n.after && n.after(s, r); if (extra) r.say = r.say ? r.say + ' ' + extra : extra;
     s.min = n.t + s.delay; const mean = v => (v.sbp + 2 * v.dbp) / 3;
     s.curve.push({ t: s.min, sbp: s.v.sbp, map: mean(s.v), mlow: mean(before.v), g: r.g, low: before.v.sbp, title: n.title });
@@ -391,4 +422,4 @@ function run(answers) {
   }
   return { s, n: null, done };
 }
-if (typeof module !== 'undefined') module.exports = { NODES, run, REFS, newState };
+if (typeof module !== 'undefined') module.exports = { NODES, run, REFS, newState, load, outcome, costs, QUIZ };

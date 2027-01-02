@@ -19,6 +19,7 @@ for q in questions:
     assert q["answer"] in "ABCD"[: len(q["options"])], q["id"]
     assert len(set(q["options"])) == len(q["options"]), q["id"]
     assert q["topic"] in {s["key"] for s in sections}, q["id"]
+    assert not q.get("figure") or (ROOT / q["figure"]["src"]).exists(), q["id"]
     assert q["references"] and all(p in articles for p in q["references"]), q["id"]
 
 pubmed = "https://pubmed.ncbi.nlm.nih.gov/{}/"
@@ -72,6 +73,8 @@ for s in sections:
     m += ["", f"## {s['title']}", ""]
     for q in (q for q in questions if q["topic"] == s["key"]):
         m += [f"### {q['id']} ({q['level']})", "", q["stem"], ""]
+        if q.get("figure"):
+            m += [f"![{q['figure']['alt']}]({q['figure']['src']})", ""]
         m += [f"- **{'ABCD'[i]}.** {o}" for i, o in enumerate(q["options"])]
         src = [f"{articles[p]['authors']}. *{articles[p]['journal']}* {articles[p]['year']}. [DOI](https://doi.org/{articles[p]['doi']})" for p in q["references"]]
         src += [f"[{x['title']}]({x['url']})" if x.get("url") else x["title"] for x in q.get("other_sources", [])]

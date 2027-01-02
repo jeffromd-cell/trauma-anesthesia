@@ -1,6 +1,6 @@
 # Trauma anesthesia question bank
 
-150 single-best-answer questions in 14 topics. Topics match the reading list. Open each answer to see the explanation and sources.
+161 single-best-answer questions in 14 topics. Topics match the reading list. Open each answer to see the explanation and sources.
 
 ## Topics
 
@@ -12,12 +12,12 @@
 - [Hemostatic drugs, calcium, vasopressors and anticoagulant reversal](#hemostatic-drugs-calcium-vasopressors-and-anticoagulant-reversal) (16)
 - [Traumatic brain injury](#traumatic-brain-injury) (13)
 - [Spinal cord injury](#spinal-cord-injury) (5)
-- [Chest and pelvic trauma, REBOA and traumatic arrest](#chest-and-pelvic-trauma-reboa-and-traumatic-arrest) (10)
+- [Chest and pelvic trauma, REBOA and traumatic arrest](#chest-and-pelvic-trauma-reboa-and-traumatic-arrest) (11)
 - [Pain management and regional anesthesia](#pain-management-and-regional-anesthesia) (4)
 - [Older adults](#older-adults) (7)
 - [Pregnancy](#pregnancy) (7)
 - [Children and burns](#children-and-burns) (4)
-- [Teamwork and crisis management](#teamwork-and-crisis-management) (4)
+- [Teamwork and crisis management](#teamwork-and-crisis-management) (14)
 
 ## Overview and initial management
 
@@ -1392,16 +1392,18 @@ Sources (PubMed):
 
 ### VIS-01 (basic)
 
-On a TEG, which value first points to a clotting factor problem best treated with plasma?
+This TEG is from a bleeding patient. Which product fits best?
 
-- **A.** Steep alpha angle
-- **B.** Raised LY30
-- **C.** Low maximum amplitude with normal R
-- **D.** Prolonged R time
+![TEG tracing with a long flat line before it splits, then a clot of normal shape](data/figures/VIS-01.svg)
+
+- **A.** Cryoprecipitate
+- **B.** Tranexamic acid
+- **C.** Platelets
+- **D.** Plasma
 
 <details><summary>Answer</summary>
 
-**D.** R time (CT on ROTEM, ACT on rapid TEG) is the time to first clot and reflects clotting factor activity.
+**D.** The flat line before the split is long, so R is prolonged (about 14 minutes here). Once the clot starts, it builds at a normal speed to a normal width and stays there. R time (CT on ROTEM, ACT on rapid TEG) reflects clotting factor activity, and plasma is the treatment.
 
 Sources (PubMed):
 
@@ -1411,7 +1413,9 @@ Sources (PubMed):
 
 ### VIS-02 (basic)
 
-A bleeding patient's TEG has a normal R, a low alpha angle and a prolonged K time. Which product fits best?
+This TEG is from a bleeding patient. Which product fits best?
+
+![TEG tracing that starts on time and opens slowly at a shallow angle](data/figures/VIS-02.svg)
 
 - **A.** Cryoprecipitate
 - **B.** Packed red cells
@@ -1420,7 +1424,7 @@ A bleeding patient's TEG has a normal R, a low alpha angle and a prolonged K tim
 
 <details><summary>Answer</summary>
 
-**A.** K and alpha describe how fast the clot builds, which depends mostly on fibrinogen.
+**A.** The split starts on time, so R is normal. The two sides then open slowly: the alpha angle is low and K is long. Both describe how fast the clot builds, which depends mostly on fibrinogen.
 
 Sources (PubMed):
 
@@ -1430,7 +1434,9 @@ Sources (PubMed):
 
 ### VIS-03 (intermediate)
 
-A TEG shows normal R, normal alpha angle and a maximum amplitude of 42 mm (low). Functional fibrinogen is normal. What should be given?
+This TEG is from a bleeding patient. Functional fibrinogen is normal. What should be given?
+
+![TEG tracing that starts on time and opens normally but stays narrow, about 42 mm at its widest](data/figures/VIS-03.svg)
 
 - **A.** Fresh frozen plasma
 - **B.** Platelets
@@ -1439,7 +1445,7 @@ A TEG shows normal R, normal alpha angle and a maximum amplitude of 42 mm (low).
 
 <details><summary>Answer</summary>
 
-**B.** Maximum amplitude is clot strength. Platelets provide about 70% to 80% and fibrinogen the rest. With fibrinogen shown to be normal, the deficit is in platelet number or function. If fibrinogen had been low, it should be replaced as well.
+**B.** The start and the opening slope are normal, but the widest point is only about 42 mm. Maximum amplitude is clot strength. Platelets provide about 70% to 80% and fibrinogen the rest. With fibrinogen shown to be normal, the deficit is in platelet number or function. If fibrinogen had been low, it should be replaced as well.
 
 Sources (PubMed):
 
@@ -1449,7 +1455,9 @@ Sources (PubMed):
 
 ### VIS-04 (basic)
 
-A TEG tracing opens normally, reaches normal width, then tapers quickly. LY30 is 14%. The patient was injured 50 minutes ago. What is the specific treatment?
+This TEG is from a patient injured 50 minutes ago. What is the specific treatment?
+
+![TEG tracing that reaches normal width and then tapers to a thin line](data/figures/VIS-04.svg)
 
 - **A.** Heparin
 - **B.** Cryoprecipitate alone
@@ -1458,7 +1466,7 @@ A TEG tracing opens normally, reaches normal width, then tapers quickly. LY30 is
 
 <details><summary>Answer</summary>
 
-**D.** LY30 is the percentage of clot lost 30 minutes after maximum amplitude. Above 3% is a common threshold for hyperfibrinolysis and was associated with about a 10-fold increase in hemorrhagic death. TXA should already be running in a bleeding patient within 3 hours and should not wait for this result.
+**D.** The clot forms normally and then tapers quickly. This is hyperfibrinolysis. LY30 is the percentage of clot lost 30 minutes after maximum amplitude. Above 3% is a common threshold and was associated with about a 10-fold increase in hemorrhagic death. TXA should already be running in a bleeding patient within 3 hours and should not wait for this result.
 
 Sources (PubMed):
 
@@ -1468,7 +1476,9 @@ Sources (PubMed):
 
 ### VIS-05 (intermediate)
 
-ROTEM shows a low EXTEM amplitude and a normal FIBTEM amplitude. What is the likely deficit?
+These two ROTEM channels were run on the same sample. What is the likely deficit?
+
+![Two ROTEM tracings. EXTEM is narrow. FIBTEM has the normal FIBTEM width](data/figures/VIS-05.svg)
 
 - **A.** Fibrinogen
 - **B.** Clotting factors only
@@ -1477,7 +1487,7 @@ ROTEM shows a low EXTEM amplitude and a normal FIBTEM amplitude. What is the lik
 
 <details><summary>Answer</summary>
 
-**C.** FIBTEM blocks platelets and shows the fibrin part of the clot. If FIBTEM is normal but the whole clot (EXTEM) is weak, the platelet contribution is missing. If both are low, start with fibrinogen.
+**C.** EXTEM is narrow and FIBTEM has its normal width. FIBTEM blocks platelets and shows the fibrin part of the clot. If FIBTEM is normal but the whole clot (EXTEM) is weak, the platelet contribution is missing. If both are low, start with fibrinogen.
 
 Sources (PubMed):
 
@@ -1487,7 +1497,9 @@ Sources (PubMed):
 
 ### VIS-06 (intermediate)
 
-In ROTEM, EXTEM shows early clot breakdown and APTEM looks normal. What does this pattern confirm?
+These two ROTEM channels were run on the same sample. What does the pattern confirm?
+
+![Two ROTEM tracings. EXTEM widens and then tapers away. APTEM widens and stays wide](data/figures/VIS-06.svg)
 
 - **A.** Hyperfibrinolysis
 - **B.** Residual heparin effect
@@ -1496,7 +1508,7 @@ In ROTEM, EXTEM shows early clot breakdown and APTEM looks normal. What does thi
 
 <details><summary>Answer</summary>
 
-**A.** APTEM adds aprotinin, which blocks fibrinolysis. If the clot is stable with aprotinin and breaks down without it, the cause is fibrinolysis.
+**A.** EXTEM forms and then breaks down. APTEM stays wide. APTEM adds aprotinin, which blocks fibrinolysis. If the clot is stable with aprotinin and breaks down without it, the cause is fibrinolysis.
 
 Sources (PubMed):
 
@@ -1525,7 +1537,9 @@ Sources (PubMed):
 
 ### VIS-08 (intermediate)
 
-A patient has a core temperature of 32.8 °C and diffuse oozing, but a normal TEG. What is the most likely explanation?
+A patient has a core temperature of 32.8 °C and diffuse oozing. This is the TEG. What is the most likely explanation?
+
+![TEG tracing that matches the normal outline](data/figures/VIS-08.svg)
 
 - **A.** The analyzer warms the sample to 37 °C
 - **B.** The TEG cannot detect a clotting factor deficiency
@@ -1534,7 +1548,7 @@ A patient has a core temperature of 32.8 °C and diffuse oozing, but a normal TE
 
 <details><summary>Answer</summary>
 
-**A.** Assays at 37 °C show how the blood would clot if the patient were warm. Warm the patient, keep looking for surgical bleeding, and repeat the test.
+**A.** The tracing follows the normal outline. Assays at 37 °C show how the blood would clot if the patient were warm. Warm the patient, keep looking for surgical bleeding, and repeat the test.
 
 Sources (PubMed):
 
@@ -2455,6 +2469,26 @@ Sources (PubMed):
 
 </details>
 
+### THO-11 (intermediate)
+
+A ventilated patient with a stab wound to the chest is on volume control with PEEP of 5 cm H2O. Peak pressure rises from 24 to 44 and plateau from 19 to 39 cm H2O. SpO2 and blood pressure are falling. What does this pattern suggest?
+
+- **A.** Bronchospasm, because the peak pressure is high
+- **B.** A kinked tracheal tube, because both pressures rose
+- **C.** A leak in the breathing circuit
+- **D.** Tension pneumothorax, because the plateau rose with the peak
+
+<details><summary>Answer</summary>
+
+**D.** Peak minus plateau is 5 before and after, so airway resistance has not changed. The lung or chest has become stiff. With a chest wound and falling pressure, treat tension pneumothorax without waiting for a film. In a systematic review of 183 cases, adjusted odds of hypotension were 12.6 times higher in ventilated patients, and most of those who collapsed did so within minutes.
+
+Sources (PubMed):
+
+- Roberts DJ, Leigh-Smith S, Faris PD, et al. *Ann Surg* 2015. [DOI](https://doi.org/10.1097/SLA.0000000000001073)
+- Coccolini F, Cremonini C, Moore EE, et al. *World J Emerg Surg* 2025. [DOI](https://doi.org/10.1186/s13017-025-00651-1)
+
+</details>
+
 
 ## Pain management and regional anesthesia
 
@@ -2967,6 +3001,198 @@ Sources (PubMed):
 
 - Alexandrino H, Martinho B, Ferreira L, et al. *Front Med (Lausanne)* 2023. [DOI](https://doi.org/10.3389/fmed.2023.1319990)
 - Simmons and Shapiro. ASA Monitor 2016;80(5):18-20
+
+</details>
+
+### TEA-05 (basic)
+
+The helicopter calls five minutes out with a hypotensive patient shot in the abdomen. You have a resident, a technician and two nurses in the room. What should happen in the time that is left?
+
+- **A.** Each person prepares whatever they think will be needed most
+- **B.** Names, roles and the plan are said out loud, and the blood bank and OR are alerted
+- **C.** The team waits for the patient so the plan fits the real injuries
+- **D.** The most senior person prepares the airway, lines and blood alone
+
+<details><summary>Answer</summary>
+
+**B.** Alexandrino and colleagues start communication before arrival: use the prehospital report to alert the OR and the massive hemorrhage protocol, learn names and give out roles. Roles can change later. Starting without them means several people do one job and nobody does another.
+
+Sources (PubMed):
+
+- Alexandrino H, Martinho B, Ferreira L, et al. *Front Med (Lausanne)* 2023. [DOI](https://doi.org/10.3389/fmed.2023.1319990)
+
+</details>
+
+### TEA-06 (intermediate)
+
+Video review of 387 verbal orders in pediatric trauma activations compared closed-loop orders with open ones. What did it find?
+
+- **A.** Closed-loop orders took longer because of the read-back
+- **B.** Nearly all orders were already closed-loop
+- **C.** Closed-loop orders were finished about 3.6 times sooner
+- **D.** Closed-loop orders lowered mortality
+
+<details><summary>Answer</summary>
+
+**C.** The hazard ratio for completion was 3.6 (95% CI 2.5 to 5.3). Only 26.1% of orders were closed-loop and 32.6% were directed at a person, although 96.1% were audible. Being heard was not enough. The study was observational and did not measure survival.
+
+Sources (PubMed):
+
+- El-Shafy IA, Delgado J, Akerman M, et al. *J Surg Educ* 2018. [DOI](https://doi.org/10.1016/j.jsurg.2017.06.025)
+
+</details>
+
+### TEA-07 (intermediate)
+
+The spleen is out and the patient is still oozing. The surgeon wants an hour to plate the pelvis. pH is 7.14, temperature 34.3 °C, and 14 units of red cells are in. Which statement gives the surgeon the most to act on?
+
+- **A.** "I am getting worried about how things are going up here"
+- **B.** "You need to stop now, this is not safe for the patient"
+- **C.** "We have been here a while and have given a lot of blood"
+- **D.** "pH 7.14, 34.3 degrees, 14 red cells in. I recommend packing and going to the ICU"
+
+<details><summary>Answer</summary>
+
+**D.** Most reasons to choose damage control are physiologic numbers that the anesthesiologist holds: pH, lactate, temperature and clotting. Alexandrino and colleagues describe leadership in the trauma OR as shared for this reason. Numbers plus one recommendation can be answered. A feeling or an order without a reason starts an argument.
+
+Sources (PubMed):
+
+- Alexandrino H, Martinho B, Ferreira L, et al. *Front Med (Lausanne)* 2023. [DOI](https://doi.org/10.3389/fmed.2023.1319990)
+
+</details>
+
+### TEA-08 (intermediate)
+
+You told the surgeon the patient should go to the ICU. The answer was "thirty more minutes." The patient is colder and still bleeding. What is the best next step?
+
+- **A.** Repeat the request, answer the reason given for staying, and ask for a specific action
+- **B.** Say nothing more and record in the chart that you raised the concern
+- **C.** Agree to the thirty minutes and set a timer
+- **D.** Leave the room to find the chief of surgery before saying anything else
+
+<details><summary>Answer</summary>
+
+**A.** A review of 31 studies on speaking up in the OR found hierarchy, culture and education were the most common influences on whether people do it. One polite refusal is not the end of the conversation. Say it again with the numbers and a clear request. If a direct second try fails, call for help. The two-step wording is this module's teaching rule.
+
+Sources (PubMed):
+
+- Pattni N, Arzola C, Malavade A, et al. *Br J Anaesth* 2019. [DOI](https://doi.org/10.1016/j.bja.2018.10.056)
+- Alexandrino H, Martinho B, Ferreira L, et al. *Front Med (Lausanne)* 2023. [DOI](https://doi.org/10.3389/fmed.2023.1319990)
+
+</details>
+
+### TEA-09 (basic)
+
+The abdomen is open and the arterial line falls to 58/30 mm Hg (MAP 39) with the infuser running at full speed. The surgeon is looking into the field. What do you say?
+
+- **A.** Nothing yet, because the surgeon is busy with the bleeding
+- **B.** "Pressure is low" to the room in general
+- **C.** "Pressure is 58 over 30. Please pack and hold the aorta while I catch up"
+- **D.** "Are you almost done in there?"
+
+<details><summary>Answer</summary>
+
+**C.** During a critical step, only information that changes what happens next should interrupt, and sudden deterioration is exactly that. Alexandrino and colleagues note that collapse may need aortic clamping and that the anesthesiologist may have to ask for it. Give the number and one request.
+
+Sources (PubMed):
+
+- Alexandrino H, Martinho B, Ferreira L, et al. *Front Med (Lausanne)* 2023. [DOI](https://doi.org/10.3389/fmed.2023.1319990)
+
+</details>
+
+### TEA-10 (intermediate)
+
+Once bleeding is temporarily controlled, how should the trauma OR team keep a shared picture of the patient?
+
+- **A.** A short timed update with time, blood products, clotting and the surgical plan
+- **B.** A full handoff each time a new person enters the room
+- **C.** Silence, so that the surgeon is not distracted
+- **D.** A summary written in the chart for everyone to read later
+
+<details><summary>Answer</summary>
+
+**A.** A brief situation report uses TBCS: time, blood, clotting, surgical. The anesthesiologist gives the first three, including the product count, and the surgeon gives findings and plan. Repeat it at intervals and after any adverse event. It works only if someone owns the count.
+
+Sources (PubMed):
+
+- Alexandrino H, Martinho B, Ferreira L, et al. *Front Med (Lausanne)* 2023. [DOI](https://doi.org/10.3389/fmed.2023.1319990)
+
+</details>
+
+### TEA-11 (intermediate)
+
+You bring a patient with a packed abdomen to the ICU. Which handoff is most likely to get across what the ICU needs?
+
+- **A.** A phone report from the OR, then drop-off at the bedside
+- **B.** A bedside report from surgery and anesthesia using a template, with the ICU nurse repeating the plan
+- **C.** The anesthesia record left on the bed with your pager number
+- **D.** A report from the surgeon alone, since the injuries matter most
+
+<details><summary>Answer</summary>
+
+**B.** In HATRICC, a bedside OR to ICU handoff with an information template cut omissions from 4.7 to 3.7 of 13 topics. In patients new to the ICU they fell from 4.7 to 3.0. Include what is packed, when it comes out, products, last gas, and TXA time. The ICU nurse repeating the plan closes the loop.
+
+Sources (PubMed):
+
+- Lane-Fall MB, Pascual JL, Peifer HG, et al. *Ann Surg* 2020. [DOI](https://doi.org/10.1097/SLA.0000000000003137)
+- Alexandrino H, Martinho B, Ferreira L, et al. *Front Med (Lausanne)* 2023. [DOI](https://doi.org/10.3389/fmed.2023.1319990)
+
+</details>
+
+### TEA-12 (advanced)
+
+What did the HATRICC study show when OR to ICU handoffs were standardized in two surgical ICUs?
+
+- **A.** Handoffs became shorter and ICU mortality fell
+- **B.** Omissions did not change, but staff were more satisfied
+- **C.** Omissions fell only in cardiac surgery patients
+- **D.** Omissions fell, handoffs took about 4 minutes longer, and mortality did not change
+
+<details><summary>Answer</summary>
+
+**D.** Omissions fell 21.3% across 165 transfers. Handoff time rose from 4.1 to 8.0 minutes. ICU mortality and length of stay did not change. The more protocol steps a team followed, the fewer omissions there were. Plan for those extra minutes instead of cutting the report short.
+
+Sources (PubMed):
+
+- Lane-Fall MB, Pascual JL, Peifer HG, et al. *Ann Surg* 2020. [DOI](https://doi.org/10.1097/SLA.0000000000003137)
+
+</details>
+
+### TEA-13 (intermediate)
+
+You are on a second laryngoscopy attempt with SpO2 falling. The circulating nurse starts asking about the blood bank paperwork. Which principle applies?
+
+- **A.** Answer at once, because all communication in trauma is equally urgent
+- **B.** Hold non-urgent talk during critical steps; only information that changes the next action should interrupt
+- **C.** Ask everyone to leave the room until the airway is secured
+- **D.** Stop the attempt and hand leadership to the nurse
+
+<details><summary>Answer</summary>
+
+**B.** This is the sterile cockpit rule from aviation. Induction, a difficult airway and aortic clamping are examples of times to limit talk. The rule does not apply to news such as a sudden fall in pressure. Say when the critical step is over so that waiting messages can be given.
+
+Sources (PubMed):
+
+- Alexandrino H, Martinho B, Ferreira L, et al. *Front Med (Lausanne)* 2023. [DOI](https://doi.org/10.3389/fmed.2023.1319990)
+
+</details>
+
+### TEA-14 (basic)
+
+In a study of 60 real emergency teams, when did anesthesia staff close the communication loop more often?
+
+- **A.** When the call-out came with eye contact or was a drug order
+- **B.** When the team was treating trauma instead of cardiac arrest
+- **C.** When the speaker was an anesthesiologist instead of a nurse anesthetist
+- **D.** When several call-outs were made at once to save time
+
+<details><summary>Answer</summary>
+
+**A.** The loop was closed in 45% of 1,626 call-outs. Eye contact and medication orders went with more closed loops. Trauma teams closed fewer loops than cardiac arrest teams, and profession made no difference. Look at the person, say the name, then give the order.
+
+Sources (PubMed):
+
+- Gjøvikli K, Valeberg BT. *J Patient Saf* 2023. [DOI](https://doi.org/10.1097/PTS.0000000000001098)
 
 </details>
 

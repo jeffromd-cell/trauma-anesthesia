@@ -1,10 +1,14 @@
-# Trauma anesthesia and damage control resuscitation
+# Lectures
+
+This folder holds the first lecture. The second, [Traumatic brain injury with chest trauma](brain-injury-chest/), is in its own folder. `phone.css` is shared: it turns the slides of both into readable text on a phone held upright.
+
+## Trauma anesthesia and damage control resuscitation
 
 A resident lecture of about 50 minutes, 33 slides, by Jeff Simmons, MD.
 
 | File | Use |
 |---|---|
-| `index.html` | Present from any browser. Arrow keys or space to move, `n` for speaker notes, `f` for full screen |
+| `index.html` | Present from any browser. Arrow keys or space to move, `n` for speaker notes, `f` for full screen. On a phone, swipe or use the buttons |
 | `trauma-anesthesia-slides.pdf` | The same slides for printing or sharing, without speaker notes |
 | `qr/` | Codes on the reference slide. Each one opens a paper by DOI |
 
